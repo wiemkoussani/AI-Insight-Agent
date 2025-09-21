@@ -35,8 +35,6 @@ RUN apt-get update && apt-get install -y \
     cmake \
     sqlite3 \
     libsqlite3-dev \
-    python3 \
-    python3-pip \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Node.js 20
@@ -48,12 +46,10 @@ COPY requirements.txt .
 RUN pip install --upgrade pip && \
     pip install --no-cache-dir --timeout=120 -r requirements.txt
 
-# Copy package files and install Node.js dependencies
-COPY --from=builder /app/package*.json ./
-RUN npm ci --omit=dev
-
 # Copy built Next.js app from builder stage
 COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/next.config.js ./
 
 # Copy Python backend code
@@ -65,6 +61,8 @@ COPY quality/ ./quality/
 COPY services/ ./services/
 COPY utils/ ./utils/
 COPY config/ ./config/
+COPY .env ./
+
 
 # Copy Next.js source files
 COPY app/ ./app/
