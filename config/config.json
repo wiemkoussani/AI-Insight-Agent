@@ -1,0 +1,103 @@
+{
+  "wasabi": {
+    "endpoint": "https://s3.wasabisys.com",
+    "region": "us-east-1",
+    "access_key": "",
+    "secret_key": "",
+    "input_bucket": "input-transcripts",
+    "output_bucket": "output-content"
+  },
+  "groq": {
+    "api_key": "YOUR_GROQ_API_KEY",
+    "models": {
+      "summarization": "openai/gpt-oss-120b" ,
+      "youtube": "openai/gpt-oss-120b",
+      "twitter": "llama-3.3-70b-versatile",
+      "telegram": "llama-3.3-70b-versatile"
+    },
+    "fallback_models": {
+      "summarization": [
+        
+        "llama-3.3-70b-versatile" , 
+        "Qwen/Qwen3-Embedding-8B"
+      ],
+      "youtube": [
+        
+        "llama-3.3-70b-versatile",
+        "Qwen/Qwen3-Embedding-8B" 
+
+        
+        
+      ],
+      "twitter": [
+        
+        "openai/gpt-oss-120b" ,
+        "Qwen/Qwen3-Embedding-8B"
+      ],
+      "telegram": [
+        "openai/gpt-oss-120b" ,
+        "Qwen/Qwen3-Embedding-8B"
+        
+        
+      ]
+    }
+  },
+  "content_generation": {
+    "youtube": {
+      "max_title_length": 100,
+      "max_description_length": 5000,
+      "max_tags": 15
+    },
+    "twitter": {
+      "max_tweets_per_thread": 20,
+      "max_tweet_length": 280
+    },
+    "telegram": {
+      "max_post_length": 4096
+    }
+  },
+  "arabic": {
+    "models": {
+      "summarization": "qwen/qwen3-32b",
+      "youtube": "qwen/qwen3-32b", 
+      "twitter": "qwen/qwen3-32b",
+      "telegram": "qwen/qwen3-32b",
+      "article": "qwen/qwen3-32b"
+    },
+    "fallback_models": {
+      "summarization": ["openai/gpt-oss-120b"],
+      "youtube": ["openai/gpt-oss-120b"],
+      "twitter": ["openai/gpt-oss-120b"],
+      "telegram": ["openai/gpt-oss-120b"],
+      "article": ["openai/gpt-oss-120b"]
+    }
+  } , 
+  "processing": {
+    "max_retries": 3,
+    "retry_delay": 5,
+    "chunk_size": 4096,
+    "max_file_size_mb": 50
+  },
+  "pinecone": {
+    "brand_index_name": "brand-embeddings",
+    "content_index_name": "content-embeddings"
+  },
+  "brand_validation": {
+    "min_similarity_score": 0.7,
+    "embedding_model": "Qwen/Qwen3-Embedding-8B"
+  },
+  "duplicate_detection": {
+    "similarity_threshold": 0.85,
+    "time_window_days": 30,
+    "embedding_model": "Qwen/Qwen3-Embedding-8B"
+  },
+  "poll_interval": 30,
+  "huggingface": {},
+  "database": {
+    "type": "sqlite",
+    "path": "data/content.db",        
+    "backup_path": "data/backups/",
+    "auto_backup": true,
+    "backup_interval_hours": 24
+  }
+}

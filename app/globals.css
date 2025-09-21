@@ -1,0 +1,271 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --frost-gray-50: #f8fbff;
+  --frost-gray-100: #e3f2fd;
+  --frost-gray-200: #bbdefb;
+  --frost-gray-300: #90caf9;
+  --frost-gray-400: #64b5f6;
+  --frost-gray-500: #42a5f5;
+  --frost-gray-600: #2196f3;
+  --frost-gray-700: #1976d2;
+  --frost-gray-800: #1565c0;
+  --frost-gray-900: #0d47a1;
+  --frost-primary: #1976d2;
+  --frost-secondary: #2196f3;
+  --frost-accent: #42a5f5;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(135deg, #e3f2fd 0%, #f8fbff 50%, #ffffff 100%);
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e8f5fe;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #aab8c2;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #657786;
+}
+
+/* JSON content styling */
+.json-content {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%) !important;
+  color: #14171a !important;
+  border-radius: 12px !important;
+  padding: 1.5rem !important;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace !important;
+  font-size: 0.95rem !important;
+  line-height: 1.6 !important;
+  max-height: 500px !important;
+  overflow-y: auto !important;
+  border: 1px solid #e1e8ed !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12) !important;
+  white-space: pre-wrap !important;
+}
+
+/* JSON syntax highlighting */
+.json-key {
+  color: #1da1f2 !important;
+  font-weight: 600 !important;
+}
+
+.json-string {
+  color: #000000 !important;
+}
+
+.json-number {
+  color: #ffad1f !important;
+}
+
+.json-boolean {
+  color: #794bc4 !important;
+}
+
+.json-null {
+  color: #e0245e !important;
+}
+
+/* Twitter post styling */
+.twitter-post {
+  background: #ffffff;
+  border: 1px solid #e1e8ed;
+  border-radius: 16px;
+  margin: 1rem 0;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.twitter-post:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(29, 161, 242, 0.15);
+  border-color: #1DA1F2;
+}
+
+.twitter-post::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg, #1DA1F2, #4A9FE7);
+  border-radius: 16px 0 0 16px;
+}
+
+.twitter-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+  color: #1DA1F2;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.twitter-content {
+  color: #14171a;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.twitter-stats {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e1e8ed;
+  color: #657786;
+  font-size: 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Telegram post styling */
+.telegram-post {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+  border: 1px solid #d6e9f7;
+  border-radius: 12px;
+  margin: 1rem 0;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  transition: all 0.3s ease;
+  position: relative;
+  border-left: 4px solid #0088cc;
+}
+
+.telegram-post:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 136, 204, 0.15);
+  border-color: #0088cc;
+}
+
+.telegram-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+  color: #0088cc;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.telegram-content {
+  color: #2c3e50;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.telegram-stats {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #d6e9f7;
+  color: #0088cc;
+  font-size: 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Platform badges */
+.platform-badge {
+  display: inline-block;
+  padding: 1rem 2rem;
+  border-radius: 30px;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.platform-youtube { 
+  background: linear-gradient(135deg, #FF0000 0%, #CC0000 100%); 
+  color: white; 
+}
+
+.platform-twitter { 
+  background: linear-gradient(135deg, #1DA1F2 0%, #0d8bd9 100%); 
+  color: white; 
+}
+
+.platform-telegram { 
+  background: linear-gradient(135deg, #0088cc 0%, #006bb3 100%); 
+  color: white; 
+}
+
+.platform-short_article { 
+  background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%); 
+  color: white; 
+}
+
+.platform-long_article { 
+  background: linear-gradient(135deg, #0d47a1 0%, #2196f3 100%); 
+  color: white; 
+}
+
+.platform-linkedin_post { 
+  background: linear-gradient(135deg, #0077B5 0%, #005582 100%); 
+  color: white; 
+}
+
+/* Loading animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-30px) rotate(5deg); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-float {
+  animation: float 8s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background-size: 200% 100%;
+  animation: shimmer 3s ease-in-out infinite;
+}
