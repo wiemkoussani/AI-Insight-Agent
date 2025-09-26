@@ -176,7 +176,8 @@ SUMMARY: {summary_clean}
 
 TRANSCRIPT: {transcript_clean}
 
-LANGUAGE INSTRUCTION: {language_instruction}
+CRITICAL LANGUAGE REQUIREMENT: {language_instruction}
+IMPORTANT: You MUST write the ENTIRE article in the detected language. Do not mix languages.
 
 CRITICAL INSTRUCTIONS:
 - Respond with ONLY a valid JSON object
@@ -184,6 +185,7 @@ CRITICAL INSTRUCTIONS:
 - Start immediately with {{ and end with }}
 - Use proper Unicode characters for the detected language
 - Ensure all quotes are properly escaped in JSON
+- Write everything in the SAME language as the input transcript
 
 Required JSON format:
 
@@ -231,7 +233,7 @@ REQUIREMENTS:
 - Valid JSON syntax only
 - All text properly escaped for JSON"""
 
-    def _call_groq_api(self, prompt: str, model: str, retries: int = 0) -> Optional[str]:
+    def _call_groq_api(self, prompt: str, model: str, language: str = "english", retries: int = 0) -> Optional[str]:
         """Make API call to Groq with improved error handling"""
         try:
             logger.info(f"Calling Groq API with model {model} (attempt {retries + 1})")
@@ -241,7 +243,7 @@ REQUIREMENTS:
                 messages=[
                     {
                         "role": "system",
-                        "content": "You are a professional multilingual content writer. ALWAYS respond with valid JSON format using proper Unicode characters. No explanations, no thinking tags, no markdown - ONLY the JSON object starting with { and ending with }. Support Arabic, French, and English naturally. Ensure all quotes inside JSON strings are properly escaped with backslashes."
+                        "content": f"You are a professional multilingual content writer. Detect the language from the input and write the ENTIRE article in that same language. ALWAYS respond with valid JSON format using proper Unicode characters. No explanations, no thinking tags, no markdown - ONLY the JSON object starting with {{ and ending with }}. Ensure all quotes inside JSON strings are properly escaped with backslashes."
                     },
                     {
                         "role": "user",
@@ -289,16 +291,16 @@ REQUIREMENTS:
                 wait_time = self.retry_delay * (2 ** retries)
                 logger.info(f"Retrying in {wait_time} seconds...")
                 time.sleep(wait_time)
-                return self._call_groq_api(prompt, model, retries + 1)
+                return self._call_groq_api(prompt, model, language, retries + 1)
             else:
                 logger.error(f"Max retries ({self.max_retries}) exceeded for model {model}")
                 return None
 
-    def _call_groq_with_fallback(self, prompt: str, models: List[str]) -> Optional[str]:
+    def _call_groq_with_fallback(self, prompt: str, models: List[str], language: str = "english") -> Optional[str]:
         """Try multiple models in order until one succeeds"""
         for i, model in enumerate(models):
             logger.info(f"Trying model {i+1}/{len(models)}: {model}")
-            response = self._call_groq_api(prompt, model)
+            response = self._call_groq_api(prompt, model, language)
             if response:
                 logger.info(f"Model {model} succeeded")
                 return response
@@ -563,7 +565,7 @@ REQUIREMENTS:
             
             # Try primary model first, then fallbacks
             models_to_try = [self.primary_model] + self.fallback_models
-            response = self._call_groq_with_fallback(prompt, models_to_try)
+            response = self._call_groq_with_fallback(prompt, models_to_try, language)
             
             if not response:
                 logger.error("Failed to get response from any model for long article")

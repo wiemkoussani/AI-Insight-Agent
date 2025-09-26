@@ -9,20 +9,20 @@ async function testSetup() {
   
   try {
     // Test database initialization
-    console.log('📊 Testing database...')
+    console.log('Testing database...')
     const db = new Database()
     await db.init()
     
     const stats = await db.getStatistics()
-    console.log('✅ Database working:', stats)
+    console.log('Database working:', stats)
     
     const content = await db.getAllContentOutputs()
-    console.log('✅ Content loaded:', content.length, 'items')
+    console.log('Content loaded:', content.length, 'items')
     
     db.close()
     
     // Test file structure
-    console.log('📁 Checking file structure...')
+    console.log('Checking file structure...')
     const requiredFiles = [
       'package.json',
       'next.config.js',
@@ -35,13 +35,13 @@ async function testSetup() {
     
     for (const file of requiredFiles) {
       if (fs.existsSync(file)) {
-        console.log(`✅ ${file} exists`)
+        console.log(`${file} exists`)
       } else {
-        console.log(`❌ ${file} missing`)
+        console.log(`${file} missing`)
       }
     }
     
-    console.log('🎉 Setup test completed successfully!')
+    console.log('Setup test completed successfully!')
     console.log('')
     console.log('To start the application:')
     console.log('  npm run dev')
@@ -50,7 +50,7 @@ async function testSetup() {
     console.log('  node start.js')
     
   } catch (error) {
-    console.error('❌ Setup test failed:', error.message)
+    console.error('Setup test failed:', error.message)
     process.exit(1)
   }
 }

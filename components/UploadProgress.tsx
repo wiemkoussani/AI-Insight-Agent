@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { CheckCircle, Upload, Sparkles, Zap, Rocket, Star } from 'lucide-react'
+import { CheckCircle, Upload, Sparkles, Zap, Rocket, Star, Brain, FileText, Youtube, Send, Target, Wand2, PartyPopper } from 'lucide-react'
 
 interface UploadProgressProps {
   isUploading: boolean
@@ -9,30 +9,32 @@ interface UploadProgressProps {
   progress: number
   fileName?: string
   fileSize?: number
+  processingStep?: string
 }
 
 const cuteMessages = [
-  "🚀 Launching your file into the digital universe...",
-  "✨ Adding some AI magic to your content...",
-  "🎯 Preparing to create amazing content...",
-  "🌟 Your file is getting the VIP treatment...",
-  "⚡ Almost ready to transform your transcript...",
-  "🎨 Crafting beautiful content for you...",
-  "🔥 Heating up the content generation engine...",
-  "💫 Making your content shine bright...",
-  "🎪 Setting up the content circus...",
-  "🎭 Preparing the content theater..."
+  "Launching your file into the digital universe...",
+  "Adding some AI magic to your content...",
+  "Preparing to create amazing content...",
+  "Your file is getting the VIP treatment...",
+  "Almost ready to transform your transcript...",
+  "Crafting beautiful content for you...",
+  "Heating up the content generation engine...",
+  "Making your content shine bright...",
+  "Setting up the content circus...",
+  "Preparing the content theater..."
 ]
 
 const processingMessages = [
-  "🧠 AI is analyzing your content...",
-  "📝 Generating Twitter posts...",
-  "🎬 Creating YouTube content...",
-  "📱 Crafting Telegram messages...",
-  "📄 Writing articles...",
-  "🎯 Optimizing for each platform...",
-  "✨ Adding the final touches...",
-  "🎉 Almost ready to dazzle you..."
+  "AI is analyzing your content...",
+  "Generating YouTube content...",
+  "Creating Twitter tweets...",
+  "Crafting Telegram messages...",
+  "Writing short articles...",
+  "Creating long articles...",
+  "Optimizing for each platform...",
+  "Adding the final touches...",
+  "Almost ready to dazzle you..."
 ]
 
 export default function UploadProgress({ 
@@ -40,7 +42,8 @@ export default function UploadProgress({
   isProcessing, 
   progress, 
   fileName, 
-  fileSize 
+  fileSize,
+  processingStep
 }: UploadProgressProps) {
   const [currentMessage, setCurrentMessage] = useState('')
   const [showCelebration, setShowCelebration] = useState(false)
@@ -56,20 +59,24 @@ export default function UploadProgress({
     }
   }, [isUploading, isProcessing])
 
-  // Rotate through messages
+  // Rotate through messages or use processingStep
   useEffect(() => {
     if (isUploading || isProcessing) {
-      const messages = isUploading ? cuteMessages : processingMessages
-      let messageIndex = 0
-      
-      const interval = setInterval(() => {
-        setCurrentMessage(messages[messageIndex])
-        messageIndex = (messageIndex + 1) % messages.length
-      }, 2000)
-      
-      return () => clearInterval(interval)
+      if (processingStep) {
+        setCurrentMessage(processingStep)
+      } else {
+        const messages = isUploading ? cuteMessages : processingMessages
+        let messageIndex = 0
+        
+        const interval = setInterval(() => {
+          setCurrentMessage(messages[messageIndex])
+          messageIndex = (messageIndex + 1) % messages.length
+        }, 2000)
+        
+        return () => clearInterval(interval)
+      }
     }
-  }, [isUploading, isProcessing])
+  }, [isUploading, isProcessing, processingStep])
 
   // Show celebration when upload completes
   useEffect(() => {
@@ -93,7 +100,7 @@ export default function UploadProgress({
               isUploading ? 'animate-bounce' : isProcessing ? 'animate-pulse' : ''
             }`}>
               {isUploading && <Upload className="h-8 w-8 text-white animate-pulse" />}
-              {isProcessing && <Zap className="h-8 w-8 text-white" />}
+              {isProcessing && <Brain className="h-8 w-8 text-white" />}
               {!isUploading && !isProcessing && progress === 100 && (
                 <CheckCircle className="h-8 w-8 text-white" />
               )}
@@ -108,9 +115,9 @@ export default function UploadProgress({
           </div>
 
           <h3 className="text-xl font-bold text-gray-800 mb-2">
-            {isUploading && 'Uploading Your File'}
-            {isProcessing && 'Processing Content'}
-            {!isUploading && !isProcessing && progress === 100 && 'Upload Complete! 🎉'}
+            {isUploading && 'Uploading to Wasabi'}
+            {isProcessing && 'Generating AI Content'}
+            {!isUploading && !isProcessing && progress === 100 && <><PartyPopper className="h-5 w-5 inline mr-1" /> Processing Complete!</>}
           </h3>
           
           <p className="text-gray-600 text-sm">
@@ -172,23 +179,128 @@ export default function UploadProgress({
           <div className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm ${
             isProcessing ? 'bg-yellow-100 text-yellow-700' : progress === 100 ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
           }`}>
-            {isProcessing ? <Rocket className="h-4 w-4 animate-bounce" /> : <CheckCircle className="h-4 w-4" />}
-            <span>Process</span>
+            {isProcessing ? <Brain className="h-4 w-4 animate-pulse" /> : <CheckCircle className="h-4 w-4" />}
+            <span>AI Processing</span>
           </div>
         </div>
 
+        {/* Processing Steps */}
+        {isProcessing && processingStep && (
+          <div className="mt-6 bg-white rounded-lg p-6 border border-gray-200 shadow-sm">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center animate-pulse">
+                <Wand2 className="h-6 w-6 text-white" />
+              </div>
+              <div className="flex-1">
+                <p className="font-semibold text-gray-800 text-lg mb-2">{processingStep}</p>
+                <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-500 rounded-full transition-all duration-1000 ease-out relative"
+                    style={{ width: `${progress}%` }}
+                  >
+                    {/* Shimmer effect */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-40 animate-pulse"></div>
+                    {/* Moving highlight */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-60 animate-ping"></div>
+                  </div>
+                </div>
+                <div className="flex justify-between text-sm text-gray-500 mt-2">
+                  <span>
+                    {progress >= 80 && progress < 100 ? 'Finalizing...' : 'Processing...'}
+                  </span>
+                  <span className="font-semibold">{progress}%</span>
+                </div>
+                {/* Real-time processing indicator */}
+                {progress >= 80 && progress < 100 && (
+                  <div className="mt-3 flex items-center gap-2 text-sm text-blue-600">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                    <span>AI is actively generating your content...</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Upload Steps */}
+        {isUploading && processingStep && (
+          <div className="mt-6 bg-white rounded-lg p-6 border border-gray-200 shadow-sm">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full flex items-center justify-center animate-bounce">
+                <Upload className="h-6 w-6 text-white" />
+              </div>
+              <div className="flex-1">
+                <p className="font-semibold text-gray-800 text-lg mb-2">{processingStep}</p>
+                <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-1000 ease-out relative"
+                    style={{ width: `${progress}%` }}
+                  >
+                    {/* Shimmer effect */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-40 animate-pulse"></div>
+                    {/* Moving highlight */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-60 animate-ping"></div>
+                  </div>
+                </div>
+                <div className="flex justify-between text-sm text-gray-500 mt-2">
+                  <span>
+                    {progress >= 90 && progress < 100 ? 'Finalizing upload...' : 'Uploading...'}
+                  </span>
+                  <span className="font-semibold">{progress}%</span>
+                </div>
+                {/* Real-time upload indicator */}
+                {progress >= 90 && progress < 100 && (
+                  <div className="mt-3 flex items-center gap-2 text-sm text-blue-600">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                    <span>Uploading to Wasabi cloud storage...</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Completion Message */}
         {!isUploading && !isProcessing && progress === 100 && (
-          <div className="mt-6 text-center">
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <Star className="h-5 w-5 text-yellow-500" />
-                <span className="font-semibold text-green-800">Upload Successful!</span>
-                <Star className="h-5 w-5 text-yellow-500" />
+          <div className="mt-8 text-center">
+            <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-2xl p-8 shadow-lg">
+              <div className="flex items-center justify-center gap-3 mb-4">
+                <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center animate-bounce">
+                  <CheckCircle className="h-8 w-8 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-2xl font-bold text-green-800 flex items-center gap-2">
+                    <PartyPopper className="h-6 w-6 text-yellow-500" />
+                    Content Generation Complete!
+                    <PartyPopper className="h-6 w-6 text-yellow-500" />
+                  </h3>
+                </div>
               </div>
-              <p className="text-green-700 text-sm">
-                Your file has been uploaded and is ready for processing! 🚀
+              <p className="text-green-700 text-lg mb-4">
+                🎉 Your content has been generated for all platforms and is ready to view!
               </p>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-6">
+                <div className="bg-white rounded-lg p-3 border border-green-200">
+                  <Youtube className="h-6 w-6 text-red-500 mx-auto mb-1" />
+                  <span className="text-xs text-gray-600">YouTube</span>
+                </div>
+                <div className="bg-white rounded-lg p-3 border border-green-200">
+                  <Hash className="h-6 w-6 text-blue-500 mx-auto mb-1" />
+                  <span className="text-xs text-gray-600">Twitter</span>
+                </div>
+                <div className="bg-white rounded-lg p-3 border border-green-200">
+                  <Send className="h-6 w-6 text-blue-400 mx-auto mb-1" />
+                  <span className="text-xs text-gray-600">Telegram</span>
+                </div>
+                <div className="bg-white rounded-lg p-3 border border-green-200">
+                  <FileText className="h-6 w-6 text-purple-500 mx-auto mb-1" />
+                  <span className="text-xs text-gray-600">Articles</span>
+                </div>
+                <div className="bg-white rounded-lg p-3 border border-green-200">
+                  <BookOpen className="h-6 w-6 text-indigo-500 mx-auto mb-1" />
+                  <span className="text-xs text-gray-600">Long Form</span>
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -197,18 +309,52 @@ export default function UploadProgress({
       {/* Floating Stars Animation */}
       {showCelebration && (
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          {[...Array(6)].map((_, i) => (
+          {[...Array(12)].map((_, i) => (
             <div
               key={i}
               className="absolute animate-ping"
               style={{
                 left: `${Math.random() * 100}%`,
                 top: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 2}s`,
+                animationDelay: `${Math.random() * 3}s`,
                 animationDuration: '2s'
               }}
             >
               <Star className="h-4 w-4 text-yellow-400" />
+            </div>
+          ))}
+          {[...Array(8)].map((_, i) => (
+            <div
+              key={`sparkle-${i}`}
+              className="absolute animate-pulse"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 2}s`,
+                animationDuration: '1.5s'
+              }}
+            >
+              <Sparkles className="h-3 w-3 text-pink-400" />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Processing Particles */}
+      {isProcessing && (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          {[...Array(6)].map((_, i) => (
+            <div
+              key={`particle-${i}`}
+              className="absolute animate-bounce"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 2}s`,
+                animationDuration: '3s'
+              }}
+            >
+              <div className="w-2 h-2 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full opacity-60"></div>
             </div>
           ))}
         </div>

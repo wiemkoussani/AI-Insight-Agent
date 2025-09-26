@@ -9,8 +9,8 @@ interface SidebarProps {
 
 const navigationItems = [
   { id: 'upload', name: 'Upload & Process', icon: Upload, href: '/upload' },
-  { id: 'analytics', name: 'Analytics', icon: BarChart3, href: '/analytics' },
   { id: 'content', name: 'Content Gallery', icon: Layers, href: '/content' },
+  { id: 'analytics', name: 'Analytics', icon: BarChart3, href: '/analytics' },
 ]
 
 export default function Sidebar({ currentView, onViewChange }: SidebarProps) {
@@ -23,7 +23,7 @@ export default function Sidebar({ currentView, onViewChange }: SidebarProps) {
             <Home className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-frost-gray-900">AI Insight Agent</h1>
+            <h1 className="text-xl font-bold text-frost-gray-900">Insight Agent</h1>
             <p className="text-xs text-frost-gray-600">Multichannel Content</p>
           </div>
         </div>
@@ -52,9 +52,8 @@ export default function Sidebar({ currentView, onViewChange }: SidebarProps) {
         </nav>
 
         {/* Footer */}
-        <div className="mt-8 pt-6 border-t border-frost-gray-200">
+        <div className="mt-12 pt-6 border-t border-frost-gray-200">
           <div className="text-center">
-            <div className="text-xs text-frost-gray-500 mb-2">Powered by AI</div>
             <div className="text-xs text-frost-gray-400">
               Transform content across platforms
             </div>

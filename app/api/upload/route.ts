@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({ 
         success: true, 
-        message: 'File uploaded to Wasabi successfully! The file will be processed automatically by the watcher. 🚀',
+        message: 'File uploaded to Wasabi successfully! The file will be processed automatically by the watcher.',
         fileName: fileName,
         wasabiKey: wasabiKey,
         fileSize: file.size,

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'AI Insight Agent',
   description: 'Transform transcripts into engaging multichannel content with advanced AI',
   icons: {
-    icon: '🤖',
+    icon: '/favicon.ico',
   },
 }
 

@@ -30,8 +30,8 @@ export async function POST(request: NextRequest) {
         formattedContent += "---\n\n"
         
         for (let i = 0; i < posts.length; i++) {
-          const emoji = platform === 'twitter' ? '🐦' : '✈️'
-          formattedContent += `## ${emoji} ${platform.charAt(0).toUpperCase() + platform.slice(1)} Post #${i + 1}\n\n`
+          const icon = platform === 'twitter' ? '[TWITTER]' : '[TELEGRAM]'
+          formattedContent += `## ${icon} ${platform.charAt(0).toUpperCase() + platform.slice(1)} Post #${i + 1}\n\n`
           formattedContent += `${posts[i]}\n\n`
           formattedContent += "---\n\n"
         }

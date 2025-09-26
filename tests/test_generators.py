@@ -215,8 +215,8 @@ class TestTelegramGenerator(TestGenerators):
     def test_successful_generation(self, mock_groq_class):
         """Test successful Telegram content generation"""
         test_posts = [
-            "🚀 **AI Revolution in Business**\n\nAI is transforming business operations. #AI #Business",
-            "📊 **Data Quality Matters**\n\nML models need quality data. #MachineLearning #Data"
+            "**AI Revolution in Business**\n\nAI is transforming business operations. #AI #Business",
+            "**Data Quality Matters**\n\nML models need quality data. #MachineLearning #Data"
         ]
         
         mock_response = Mock()

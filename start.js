@@ -4,19 +4,19 @@ const { spawn } = require('child_process')
 const path = require('path')
 const fs = require('fs')
 
-console.log('🚀 Starting AI Insight Agent...')
+console.log('Starting AI Insight Agent...')
 
 // Check if node_modules exists
 if (!fs.existsSync(path.join(__dirname, 'node_modules'))) {
-  console.log('📦 Installing dependencies...')
+  console.log('Installing dependencies...')
   const install = spawn('npm', ['install'], { stdio: 'inherit', shell: true })
   
   install.on('close', (code) => {
     if (code === 0) {
-      console.log('✅ Dependencies installed successfully!')
+      console.log('Dependencies installed successfully!')
       startDevServer()
     } else {
-      console.error('❌ Failed to install dependencies')
+      console.error('Failed to install dependencies')
       process.exit(1)
     }
   })
@@ -25,7 +25,7 @@ if (!fs.existsSync(path.join(__dirname, 'node_modules'))) {
 }
 
 function startDevServer() {
-  console.log('🌐 Starting development server...')
+  console.log('Starting development server...')
   const dev = spawn('npm', ['run', 'dev'], { stdio: 'inherit', shell: true })
   
   dev.on('close', (code) => {
@@ -34,7 +34,7 @@ function startDevServer() {
   
   // Handle Ctrl+C
   process.on('SIGINT', () => {
-    console.log('\n🛑 Shutting down...')
+    console.log('\nShutting down...')
     dev.kill('SIGINT')
     process.exit(0)
   })

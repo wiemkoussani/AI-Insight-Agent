@@ -403,15 +403,15 @@ RESPOND WITH ONLY THE JSON OBJECT."""
     def _create_fallback_post(self, index: int) -> str:
         """Create a single fallback post"""
         fallback_posts = [
-            "🚀 **Transform Your Approach with AI** Ready to revolutionize your workflow? AI isn't just a tool—it's your competitive advantage. From automating repetitive tasks to generating insights you never saw coming, the possibilities are endless. What's the first process you'd automate? Share in the comments! #AI #Productivity #Innovation #Business",
+            "**Transform Your Approach with AI** Ready to revolutionize your workflow? AI isn't just a tool—it's your competitive advantage. From automating repetitive tasks to generating insights you never saw coming, the possibilities are endless. What's the first process you'd automate? Share in the comments! #AI #Productivity #Innovation #Business",
             
-            "📊 **Data-Driven Success Starts Here** Your data tells a story, but are you listening? The most successful teams don't just collect information—they act on it. Clean, consistent data leads to clear, confident decisions. Quick tip: Start with one data source, clean it up, then expand. Quality over quantity every time! #DataStrategy #BusinessIntelligence #Analytics #Success",
+            "**Data-Driven Success Starts Here** Your data tells a story, but are you listening? The most successful teams don't just collect information—they act on it. Clean, consistent data leads to clear, confident decisions. Quick tip: Start with one data source, clean it up, then expand. Quality over quantity every time! #DataStrategy #BusinessIntelligence #Analytics #Success",
             
-            "⚡ **Small Steps, Big Results** Want to implement change without overwhelming your team? Start with pilot projects. Test, learn, iterate. This approach reduces risk while building confidence and buy-in. Pick one high-impact, low-risk area to pilot your next initiative. What would you choose? #ChangeManagement #Strategy #Growth #Leadership",
+            "**Small Steps, Big Results** Want to implement change without overwhelming your team? Start with pilot projects. Test, learn, iterate. This approach reduces risk while building confidence and buy-in. Pick one high-impact, low-risk area to pilot your next initiative. What would you choose? #ChangeManagement #Strategy #Growth #Leadership",
             
-            "🎯 **Culture Beats Strategy Every Time** You can have the best technology and perfect processes, but without the right culture, innovation stalls. Invest in your people, encourage experimentation, and celebrate both wins and intelligent failures. How are you building an innovation-friendly culture in your organization? #Leadership #Culture #Innovation #TeamBuilding",
+            "**Culture Beats Strategy Every Time** You can have the best technology and perfect processes, but without the right culture, innovation stalls. Invest in your people, encourage experimentation, and celebrate both wins and intelligent failures. How are you building an innovation-friendly culture in your organization? #Leadership #Culture #Innovation #TeamBuilding",
             
-            "💪 **Ready to Take Action?** Knowledge without action is just entertainment. Take these insights and make them count: 1. Choose one area to focus on 2. Start small with a pilot 3. Measure, learn, and scale. What's your first move? Let's make it happen! #ActionPlan #Growth #Success #Implementation"
+            "**Ready to Take Action?** Knowledge without action is just entertainment. Take these insights and make them count: 1. Choose one area to focus on 2. Start small with a pilot 3. Measure, learn, and scale. What's your first move? Let's make it happen! #ActionPlan #Growth #Success #Implementation"
         ]
         return fallback_posts[index % len(fallback_posts)]
 

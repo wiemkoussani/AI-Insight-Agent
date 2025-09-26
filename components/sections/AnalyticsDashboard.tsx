@@ -195,7 +195,7 @@ export default function AnalyticsDashboard() {
       {/* Platform Breakdown */}
       {Object.keys(stats.content_by_platform).length > 0 && (
         <div className="bg-white rounded-xl shadow-sm border border-frost-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-frost-gray-900 mb-4">Platform Performance</h3>
+          <h3 className="text-lg font-semibold text-frost-gray-900 mb-4">Platform Content</h3>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {Object.entries(stats.content_by_platform).map(([platform, count]) => (
               <div key={platform} className="text-center p-4 bg-frost-gray-50 rounded-lg">

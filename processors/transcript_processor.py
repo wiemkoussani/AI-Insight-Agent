@@ -808,10 +808,10 @@ class AsyncTranscriptProcessor:
                     logger.info(f"SUCCESS {platform} - Success after {result['attempts']} attempts")
                 elif result.get('needs_review'):
                     review_needed_platforms.append(result)
-                    logger.warning(f"⚠️ {platform} - Needs review after {result['attempts']} attempts")
+                    logger.warning(f"[WARNING] {platform} - Needs review after {result['attempts']} attempts")
                 else:
                     failed_platforms.append(f"{platform} ({result.get('error', 'unknown error')})")
-                    logger.error(f"❌ {platform} - Failed after {result['attempts']} attempts")
+                    logger.error(f"[ERROR] {platform} - Failed after {result['attempts']} attempts")
             
             # Step 4: Save successful content and handle review cases
             save_tasks = []
@@ -889,17 +889,17 @@ class AsyncTranscriptProcessor:
                 return True
             elif successful_count + review_count == total_platforms:
                 await self._update_job_status(job_id, 'partial', f"All content generated but {review_count} platforms need review")
-                logger.info(f"⚠️ Job {job_id} completed with review needed")
+                logger.info(f"[WARNING] Job {job_id} completed with review needed")
                 return True
             elif successful_count > 0:
                 error_msg = f"Partial success: {successful_count}/{total_platforms} platforms completed. Failed: {', '.join(failed_platforms)}"
                 await self._update_job_status(job_id, 'partial', error_msg)
-                logger.warning(f"⚠️ Job {job_id} partially completed")
+                logger.warning(f"[WARNING] Job {job_id} partially completed")
                 return True
             else:
                 error_msg = f"All platforms failed: {', '.join(failed_platforms)}"
                 await self._update_job_status(job_id, 'failed', error_msg)
-                logger.error(f"❌ Job {job_id} completely failed")
+                logger.error(f"[ERROR] Job {job_id} completely failed")
                 return False
                 
         except Exception as e:

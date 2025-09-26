@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Download, Eye, FileText, Calendar, Clock, Layers } from 'lucide-react'
+import { Download, Eye, FileText, Calendar, Clock, Layers, ChevronDown, ChevronUp, Play, Square, MessageSquare, BookOpen, FileText as FileTextIcon, Hash, Quote, Star, Lightbulb, CheckCircle, Folder, Target, Hash as HashIcon } from 'lucide-react'
 
 interface ContentItem {
   id: number
@@ -19,8 +19,9 @@ export default function ContentGallery() {
   const [contentData, setContentData] = useState<ContentItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([])
+  const [selectedPlatform, setSelectedPlatform] = useState<string>('all')
   const [expandedContent, setExpandedContent] = useState<number | null>(null)
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
 
   useEffect(() => {
     fetchContent()
@@ -34,9 +35,6 @@ export default function ContentGallery() {
       
       if (data.success) {
         setContentData(data.data)
-        // Set all platforms as selected by default
-        const platforms = Array.from(new Set(data.data.map((item: ContentItem) => item.platform))) as string[]
-        setSelectedPlatforms(platforms)
       } else {
         setError(data.error || 'Failed to fetch content')
       }
@@ -146,21 +144,108 @@ export default function ContentGallery() {
     return arabicRegex.test(text)
   }
 
+  // Helper function to detect French text
+  const isFrench = (text: string) => {
+    const frenchWords = ['le', 'la', 'les', 'de', 'du', 'des', 'un', 'une', 'et', 'ou', 'mais', 'donc', 'car', 'ni', 'que', 'qui', 'quoi', 'dont', 'où', 'ce', 'cette', 'ces', 'mon', 'ma', 'mes', 'ton', 'ta', 'tes', 'son', 'sa', 'ses', 'notre', 'nos', 'votre', 'vos', 'leur', 'leurs', 'je', 'tu', 'il', 'elle', 'nous', 'vous', 'ils', 'elles', 'me', 'te', 'se', 'nous', 'vous', 'se', 'y', 'en', 'à', 'au', 'aux', 'avec', 'sans', 'pour', 'par', 'sur', 'sous', 'dans', 'entre', 'vers', 'chez', 'depuis', 'jusqu', 'pendant', 'avant', 'après', 'devant', 'derrière', 'à côté', 'loin', 'près', 'ici', 'là', 'où', 'comment', 'pourquoi', 'quand', 'combien', 'quel', 'quelle', 'quels', 'quelles']
+    const words = text.toLowerCase().split(/\s+/)
+    const frenchWordCount = words.filter(word => frenchWords.includes(word)).length
+    return frenchWordCount > words.length * 0.3 // If more than 30% of words are French
+  }
+
+  // Helper function to get localized section names
+  const getLocalizedText = (englishText: string, isArabicContent: boolean, isFrenchContent: boolean = false) => {
+    if (isArabicContent) {
+      const arabicTranslations: Record<string, string> = {
+        'TL;DR': 'ملخص',
+        'Introduction': 'مقدمة',
+        'Key Takeaways': 'النقاط الرئيسية',
+        'Conclusion': 'الخلاصة',
+        'Sections': 'الأقسام',
+        'Case Study': 'دراسة حالة',
+        'Key Quote': 'اقتباس مهم',
+        'Key Highlights': 'النقاط البارزة',
+        'Post': 'منشور',
+        'Tweet': 'تغريدة',
+        'Tags': 'العلامات',
+        'Generated': 'تم إنشاؤه',
+        'characters': 'حرف',
+        'words': 'كلمة',
+        'sections with detailed analysis': 'أقسام مع تحليل مفصل',
+        'key takeaways': 'نقاط رئيسية',
+        'more posts': 'منشورات أخرى'
+      }
+      return arabicTranslations[englishText] || englishText
+    }
+    
+    if (isFrenchContent) {
+      const frenchTranslations: Record<string, string> = {
+        'TL;DR': 'Résumé',
+        'Introduction': 'Introduction',
+        'Key Takeaways': 'Points Clés',
+        'Conclusion': 'Conclusion',
+        'Sections': 'Sections',
+        'Case Study': 'Étude de Cas',
+        'Key Quote': 'Citation Clé',
+        'Key Highlights': 'Points Forts',
+        'Post': 'Publication',
+        'Tweet': 'Tweet',
+        'Tags': 'Étiquettes',
+        'Generated': 'Généré',
+        'characters': 'caractères',
+        'words': 'mots',
+        'sections with detailed analysis': 'sections avec analyse détaillée',
+        'key takeaways': 'points clés',
+        'more posts': 'plus de publications'
+      }
+      return frenchTranslations[englishText] || englishText
+    }
+    
+    return englishText
+  }
+
+  // Helper function to toggle section expansion
+  const toggleSection = (sectionId: string) => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [sectionId]: !prev[sectionId]
+    }))
+  }
+
   const formatContent = (content: string, platform: string) => {
     if (platform === 'twitter' || platform === 'telegram') {
       const posts = parseStructuredContent(content, platform)
       return posts.map((post: string, index: number) => {
         const isArabicContent = isArabic(post)
+        const isFrenchContent = isFrench(post)
+        const sectionId = `${platform}-post-${index}`
+        const isExpanded = expandedSections[sectionId] || false
+        
         return (
           <div key={index} className={`${platform}-post mb-4 p-4 bg-gray-50 rounded-lg border`}>
-            <div className={`${platform}-header flex items-center gap-2 mb-2 font-semibold text-sm`}>
-              {platform === 'twitter' ? '🐦' : '✈️'} {platform.charAt(0).toUpperCase() + platform.slice(1)} Post #{index + 1}
+            <div className={`${platform}-header flex items-center justify-between mb-2 font-semibold text-sm`}>
+              <div className="flex items-center gap-2">
+                {platform === 'twitter' ? <MessageSquare className="h-4 w-4 text-blue-500" /> : <Square className="h-4 w-4 text-blue-600" />}
+                {platform === 'twitter' ? 'Tweet' : 'Post'} #{index + 1}
+              </div>
+              <button
+                onClick={() => toggleSection(sectionId)}
+                className="p-1 hover:bg-gray-200 rounded transition-colors"
+              >
+                {expandedSections[sectionId] ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              </button>
             </div>
-            <div className={`${platform}-content text-gray-800 mb-3 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{post}</div>
-            <div className={`${platform}-stats flex gap-4 text-xs text-gray-500`}>
-              <span>📝 {post.length} characters</span>
-              <span>💬 {post.split(' ').length} words</span>
-              <span>🕐 Generated {new Date().toLocaleTimeString()}</span>
+            {expandedSections[sectionId] && (
+              <div className={`${platform}-content text-gray-800 mb-3 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{post}</div>
+            )}
+            <div className={`${platform}-stats flex justify-between items-center text-xs text-gray-500`}>
+              <div className="flex gap-4">
+                <span className="flex items-center gap-1"><FileTextIcon className="h-3 w-3" /> {post.length} {getLocalizedText('characters', isArabicContent, isFrenchContent)}</span>
+                <span className="flex items-center gap-1"><MessageSquare className="h-3 w-3" /> {post.split(' ').length} {getLocalizedText('words', isArabicContent, isFrenchContent)}</span>
+              </div>
+              <div className="flex items-center gap-1 text-right">
+                <Clock className="h-3 w-3" />
+                <span>{getLocalizedText('Generated', isArabicContent, isFrenchContent)} {new Date().toLocaleTimeString()}</span>
+              </div>
             </div>
           </div>
         )
@@ -173,23 +258,70 @@ export default function ContentGallery() {
       
       if (platform === 'youtube') {
         const isArabicContent = isArabic(parsed.title || '') || isArabic(parsed.description || '') || isArabic(parsed.tldr || '')
+        const isFrenchContent = isFrench(parsed.title || '') || isFrench(parsed.description || '') || isFrench(parsed.tldr || '')
+        const sectionId = `youtube-${parsed.title?.replace(/\s+/g, '-') || 'content'}`
+        const isExpanded = expandedSections[sectionId] || false
+        
         return (
           <div className="youtube-content space-y-4">
             <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-              <h4 className={`font-bold text-lg text-red-700 mb-2 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>📺 {parsed.title}</h4>
-              <p className={`text-gray-700 mb-3 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{parsed.description}</p>
-              <div className="bg-yellow-50 border border-yellow-200 rounded p-3">
-                <p className={`text-sm font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>TLDR {parsed.tldr}</p>
-              </div>
-              <div className="mt-3">
-                <p className="text-sm text-gray-600 mb-2">Tags:</p>
-                <div className="flex flex-wrap gap-1">
-                  {parsed.tags?.map((tag: string, index: number) => (
-                    <span key={index} className="bg-red-100 text-red-700 text-xs px-2 py-1 rounded">
-                      #{tag}
-                    </span>
-                  ))}
+              <h4 className={`font-bold text-lg text-red-700 flex items-center gap-2 mb-3 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                <Play className="h-5 w-5 text-red-600" />
+                {parsed.title}
+              </h4>
+              
+              {/* Description Section with arrow */}
+              <div className="mb-3">
+                <div className="flex items-center justify-between mb-2">
+                  <p className={`text-sm font-medium text-gray-600 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                    <FileTextIcon className="h-4 w-4" />
+                    Description:
+                  </p>
+                  <button
+                    onClick={() => toggleSection(`${sectionId}-description`)}
+                    className="p-1 hover:bg-red-100 rounded transition-colors"
+                  >
+                    {expandedSections[`${sectionId}-description`] ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </button>
                 </div>
+                {expandedSections[`${sectionId}-description`] && (
+                  <p className={`text-gray-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{parsed.description}</p>
+                )}
+              </div>
+              
+              {/* TLDR Section with arrow */}
+              <div className="bg-yellow-50 border border-yellow-200 rounded p-3 mb-3">
+                <div className="flex items-center justify-between">
+                  <p className={`text-sm font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                    {getLocalizedText('TL;DR', isArabicContent, isFrenchContent)}: {parsed.tldr}
+                  </p>
+                </div>
+              </div>
+              
+              {/* Tags Section with arrow */}
+              <div className="mt-3">
+                <div className="flex items-center justify-between mb-2">
+                  <p className={`text-sm text-gray-600 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                    <Hash className="h-4 w-4" />
+                    {getLocalizedText('Tags', isArabicContent, isFrenchContent)}:
+                  </p>
+                  <button
+                    onClick={() => toggleSection(`${sectionId}-tags`)}
+                    className="p-1 hover:bg-red-100 rounded transition-colors"
+                  >
+                    {expandedSections[`${sectionId}-tags`] ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </button>
+                </div>
+                {expandedSections[`${sectionId}-tags`] && (
+                  <div className="flex flex-wrap gap-1">
+                    {parsed.tags?.map((tag: string, index: number) => (
+                      <span key={index} className="bg-red-100 text-red-700 text-xs px-2 py-1 rounded flex items-center gap-1">
+                        <HashIcon className="h-3 w-3" />
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -198,29 +330,85 @@ export default function ContentGallery() {
       
       if (platform === 'short_article') {
         const isArabicContent = isArabic(parsed.title || '') || isArabic(parsed.tldr || '') || isArabic(parsed.intro || '')
+        const isFrenchContent = isFrench(parsed.title || '') || isFrench(parsed.tldr || '') || isFrench(parsed.intro || '')
+        const sectionId = `short-article-${parsed.title?.replace(/\s+/g, '-') || 'content'}`
+        const isExpanded = expandedSections[sectionId] || false
+        
         return (
           <div className="short-article-content space-y-4">
             <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-              <h4 className={`font-bold text-lg text-green-700 mb-2 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>📄 {parsed.title}</h4>
+              <h4 className={`font-bold text-lg text-green-700 flex items-center gap-2 mb-3 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                <FileTextIcon className="h-5 w-5 text-green-600" />
+                {parsed.title}
+              </h4>
+              
+              {/* TLDR Section */}
               <div className="bg-yellow-50 border border-yellow-200 rounded p-3 mb-4">
-                <p className={`text-sm font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>TLDR {parsed.tldr}</p>
+                    <p className={`text-sm font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{getLocalizedText('TL;DR', isArabicContent, isFrenchContent)}: {parsed.tldr}</p>
               </div>
+              
+              {/* Introduction Section with arrow */}
               <div className="text-gray-700 mb-4">
-                <p className="font-medium mb-2">Introduction:</p>
-                <p className={`text-sm ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{parsed.intro}</p>
+                <div className="flex items-center justify-between mb-2">
+                  <p className={`font-medium flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                    <BookOpen className="h-4 w-4" />
+                    {getLocalizedText('Introduction', isArabicContent, isFrenchContent)}:
+                  </p>
+                  <button
+                    onClick={() => toggleSection(`${sectionId}-intro`)}
+                    className="p-1 hover:bg-green-100 rounded transition-colors"
+                  >
+                    {expandedSections[`${sectionId}-intro`] ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </button>
+                </div>
+                {expandedSections[`${sectionId}-intro`] && (
+                  <p className={`text-sm ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{parsed.intro}</p>
+                )}
               </div>
+              
+              {/* Key Takeaways Section with arrow */}
               <div className="space-y-3">
-                <p className="font-medium text-gray-800">Key Takeaways:</p>
-                {parsed.takeaways?.map((takeaway: any, index: number) => (
-                  <div key={index} className="bg-white border border-green-200 rounded p-3">
-                    <h5 className={`font-semibold text-green-600 mb-2 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{takeaway.heading}</h5>
-                    <p className={`text-sm text-gray-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{takeaway.content}</p>
+                <div className="flex items-center justify-between">
+                  <p className={`font-medium text-gray-800 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                    <CheckCircle className="h-4 w-4" />
+                    {getLocalizedText('Key Takeaways', isArabicContent, isFrenchContent)}:
+                  </p>
+                  <button
+                    onClick={() => toggleSection(`${sectionId}-takeaways`)}
+                    className="p-1 hover:bg-green-100 rounded transition-colors"
+                  >
+                    {expandedSections[`${sectionId}-takeaways`] ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </button>
+                </div>
+                {expandedSections[`${sectionId}-takeaways`] && (
+                  <div className="space-y-3">
+                    {parsed.takeaways?.map((takeaway: any, index: number) => (
+                      <div key={index} className="bg-white border border-green-200 rounded p-3">
+                        <h5 className={`font-semibold text-green-600 mb-2 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{takeaway.heading}</h5>
+                        <p className={`text-sm text-gray-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{takeaway.content}</p>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
+              
+              {/* Conclusion Section with arrow */}
               <div className="mt-4 text-gray-700">
-                <p className="font-medium mb-2">Conclusion:</p>
-                <p className={`text-sm ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{parsed.conclusion}</p>
+                <div className="flex items-center justify-between mb-2">
+                  <p className={`font-medium flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                    <Quote className="h-4 w-4" />
+                    {getLocalizedText('Conclusion', isArabicContent, isFrenchContent)}:
+                  </p>
+                  <button
+                    onClick={() => toggleSection(`${sectionId}-conclusion`)}
+                    className="p-1 hover:bg-green-100 rounded transition-colors"
+                  >
+                    {expandedSections[`${sectionId}-conclusion`] ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </button>
+                </div>
+                {expandedSections[`${sectionId}-conclusion`] && (
+                  <p className={`text-sm ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{parsed.conclusion}</p>
+                )}
               </div>
             </div>
           </div>
@@ -229,54 +417,119 @@ export default function ContentGallery() {
       
       if (platform === 'long_article') {
         const isArabicContent = isArabic(parsed.title || '') || isArabic(parsed.tldr || '') || isArabic(parsed.introduction || '')
+        const isFrenchContent = isFrench(parsed.title || '') || isFrench(parsed.tldr || '') || isFrench(parsed.introduction || '')
+        const sectionId = `long-article-${parsed.title?.replace(/\s+/g, '-') || 'content'}`
+        const isExpanded = expandedSections[sectionId] || false
+        
         return (
           <div className="long-article-content space-y-4">
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-              <h4 className={`font-bold text-lg text-purple-700 mb-2 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>📚 {parsed.title}</h4>
+              <h4 className={`font-bold text-lg text-purple-700 flex items-center gap-2 mb-3 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                <BookOpen className="h-5 w-5 text-purple-600" />
+                {parsed.title}
+              </h4>
+              
+              {/* TLDR Section */}
               <div className="bg-yellow-50 border border-yellow-200 rounded p-3 mb-4">
-                <p className={`text-sm font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>TLDR {parsed.tldr}</p>
+                    <p className={`text-sm font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{getLocalizedText('TL;DR', isArabicContent, isFrenchContent)}: {parsed.tldr}</p>
               </div>
+              
+              {/* Introduction Section with arrow */}
               <div className="text-gray-700 mb-4">
-                <p className="font-medium mb-2">Introduction:</p>
-                <p className={`text-sm ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{parsed.introduction}</p>
+                <div className="flex items-center justify-between mb-2">
+                  <p className={`font-medium flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                    <BookOpen className="h-4 w-4" />
+                    {getLocalizedText('Introduction', isArabicContent, isFrenchContent)}:
+                  </p>
+                  <button
+                    onClick={() => toggleSection(`${sectionId}-intro`)}
+                    className="p-1 hover:bg-purple-100 rounded transition-colors"
+                  >
+                    {expandedSections[`${sectionId}-intro`] ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </button>
+                </div>
+                {expandedSections[`${sectionId}-intro`] && (
+                  <p className={`text-sm ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{parsed.introduction}</p>
+                )}
               </div>
+              
+              {/* Sections with arrow */}
               <div className="space-y-4">
-                <p className="font-medium text-gray-800">Sections:</p>
-                {parsed.sections?.map((section: any, index: number) => (
-                  <div key={index} className="bg-white border border-purple-200 rounded p-4">
-                    <h5 className={`font-semibold text-purple-600 mb-3 text-lg ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{section.heading}</h5>
-                    <p className={`text-sm text-gray-700 mb-3 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{section.content}</p>
-                    {section.case_study && (
-                      <div className="bg-blue-50 border border-blue-200 rounded p-3 mb-3">
-                        <p className="text-xs font-medium text-blue-700 mb-1">Case Study:</p>
-                        <p className={`text-xs text-blue-600 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{section.case_study}</p>
+                <div className="flex items-center justify-between">
+                  <p className={`font-medium text-gray-800 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                    <Layers className="h-4 w-4" />
+                    {getLocalizedText('Sections', isArabicContent, isFrenchContent)}:
+                  </p>
+                  <button
+                    onClick={() => toggleSection(`${sectionId}-sections`)}
+                    className="p-1 hover:bg-purple-100 rounded transition-colors"
+                  >
+                    {expandedSections[`${sectionId}-sections`] ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </button>
+                </div>
+                {expandedSections[`${sectionId}-sections`] && (
+                  <div className="space-y-4">
+                    {parsed.sections?.map((section: any, index: number) => (
+                      <div key={index} className="bg-white border border-purple-200 rounded p-4">
+                        <h5 className={`font-semibold text-purple-600 mb-3 text-lg ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{section.heading}</h5>
+                        <p className={`text-sm text-gray-700 mb-3 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{section.content}</p>
+                        {section.case_study && (
+                          <div className="bg-blue-50 border border-blue-200 rounded p-3 mb-3">
+                            <p className={`text-xs font-medium text-blue-700 mb-1 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                              <Lightbulb className="h-3 w-3" />
+                              {getLocalizedText('Case Study', isArabicContent, isFrenchContent)}:
+                            </p>
+                            <p className={`text-xs text-blue-600 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{section.case_study}</p>
+                          </div>
+                        )}
+                        {section.key_quote && (
+                          <div className="bg-gray-50 border-l-4 border-purple-400 p-3 mb-3">
+                            <p className={`text-xs font-medium text-gray-800 mb-1 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                              <Quote className="h-3 w-3" />
+                              {getLocalizedText('Key Quote', isArabicContent, isFrenchContent)}:
+                            </p>
+                            <p className={`text-xs text-gray-700 italic ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>"{section.key_quote}"</p>
+                          </div>
+                        )}
+                        {section.highlights && section.highlights.length > 0 && (
+                          <div className="bg-green-50 border border-green-200 rounded p-3">
+                            <p className={`text-xs font-medium text-green-700 mb-2 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                              <Star className="h-3 w-3" />
+                              {getLocalizedText('Key Highlights', isArabicContent, isFrenchContent)}:
+                            </p>
+                            <ul className={`text-xs text-green-600 space-y-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                              {section.highlights.map((highlight: string, hIndex: number) => (
+                                <li key={hIndex} className="flex items-start">
+                                  <CheckCircle className="h-3 w-3 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
+                                  <span>{highlight}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
                       </div>
-                    )}
-                    {section.key_quote && (
-                      <div className="bg-gray-50 border-l-4 border-purple-400 p-3 mb-3">
-                        <p className="text-xs font-medium text-gray-800 mb-1">Key Quote:</p>
-                        <p className={`text-xs text-gray-700 italic ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>"{section.key_quote}"</p>
-                      </div>
-                    )}
-                    {section.highlights && section.highlights.length > 0 && (
-                      <div className="bg-green-50 border border-green-200 rounded p-3">
-                        <p className="text-xs font-medium text-green-700 mb-2">Key Highlights:</p>
-                        <ul className={`text-xs text-green-600 space-y-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
-                          {section.highlights.map((highlight: string, hIndex: number) => (
-                            <li key={hIndex} className="flex items-start">
-                              <span className="text-green-500 mr-2">•</span>
-                              <span>{highlight}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
+              
+              {/* Conclusion Section with arrow */}
               <div className="mt-4 text-gray-700">
-                <p className="font-medium mb-2">Conclusion:</p>
-                <p className={`text-sm ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{parsed.conclusion}</p>
+                <div className="flex items-center justify-between mb-2">
+                  <p className={`font-medium flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                    <Quote className="h-4 w-4" />
+                    {getLocalizedText('Conclusion', isArabicContent, isFrenchContent)}:
+                  </p>
+                  <button
+                    onClick={() => toggleSection(`${sectionId}-conclusion`)}
+                    className="p-1 hover:bg-purple-100 rounded transition-colors"
+                  >
+                    {expandedSections[`${sectionId}-conclusion`] ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </button>
+                </div>
+                {expandedSections[`${sectionId}-conclusion`] && (
+                  <p className={`text-sm ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{parsed.conclusion}</p>
+                )}
               </div>
             </div>
           </div>
@@ -338,7 +591,7 @@ export default function ContentGallery() {
 
   const platforms = Array.from(new Set(contentData.map(item => item.platform)))
   const filteredContent = contentData.filter(item => 
-    selectedPlatforms.length === 0 || selectedPlatforms.includes(item.platform)
+    selectedPlatform === 'all' || item.platform === selectedPlatform
   )
 
   const groupedContent = filteredContent.reduce((acc, item) => {
@@ -378,46 +631,53 @@ export default function ContentGallery() {
       `}</style>
       {/* Header with Stats and Controls */}
       <div className="bg-white rounded-xl shadow-sm border border-frost-gray-200 p-6">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="flex items-center gap-6">
-            <button
-              onClick={downloadAllContent}
-              className="bg-gradient-to-r from-frost-primary to-frost-secondary text-white px-4 py-2 rounded-lg hover:shadow-lg transition-all duration-200 flex items-center gap-2"
-            >
-              <Download className="h-4 w-4" />
-              Download All
-            </button>
-            
-            <div className="flex items-center gap-4 text-sm text-frost-gray-600">
-              <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4" />
-                <span>{contentData.length} outputs</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Layers className="h-4 w-4" />
-                <span>{Object.keys(groupedContent).length} files processed</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4" />
-                <span>{platforms.length} platforms</span>
+        <div className="space-y-4">
+          {/* Top row: Download button and stats */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center gap-6">
+              <button
+                onClick={downloadAllContent}
+                className="bg-gradient-to-r from-frost-primary to-frost-secondary text-white px-4 py-2 rounded-lg hover:shadow-lg transition-all duration-200 flex items-center gap-2"
+              >
+                <Download className="h-4 w-4" />
+                Download All
+              </button>
+              
+              <div className="flex items-center gap-4 text-sm text-frost-gray-600">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-4 w-4" />
+                  <span>{contentData.length} outputs</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Layers className="h-4 w-4" />
+                  <span>{Object.keys(groupedContent).length} files processed</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4" />
+                  <span>{platforms.length} platforms</span>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Platform Filter */}
+          {/* Bottom row: Platform Tabs */}
           <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setSelectedPlatform('all')}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                selectedPlatform === 'all'
+                  ? 'bg-frost-primary text-white'
+                  : 'bg-frost-gray-100 text-frost-gray-700 hover:bg-frost-gray-200'
+              }`}
+            >
+              ALL PLATFORMS
+            </button>
             {platforms.map(platform => (
               <button
                 key={platform}
-                onClick={() => {
-                  if (selectedPlatforms.includes(platform)) {
-                    setSelectedPlatforms(selectedPlatforms.filter(p => p !== platform))
-                  } else {
-                    setSelectedPlatforms([...selectedPlatforms, platform])
-                  }
-                }}
-                className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
-                  selectedPlatforms.includes(platform)
+                onClick={() => setSelectedPlatform(platform)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  selectedPlatform === platform
                     ? 'bg-frost-primary text-white'
                     : 'bg-frost-gray-100 text-frost-gray-700 hover:bg-frost-gray-200'
                 }`}
@@ -440,15 +700,24 @@ export default function ContentGallery() {
           <div key={jobId} className="space-y-4">
             {/* File Header */}
             <div className="bg-gradient-to-r from-frost-gray-800 to-frost-primary text-white rounded-xl p-6">
-              <h3 className="text-xl font-bold mb-2">📁 {fileName}</h3>
+              <h3 className="text-xl font-bold mb-2 flex items-center gap-2">
+                <Folder className="h-5 w-5" />
+                {fileName}
+              </h3>
               <div className="flex items-center gap-4 text-sm opacity-90">
-                <span>📅 Processed: {new Date(firstItem.job_created).toLocaleString()}</span>
-                <span>🎯 Generated: {jobContent.length} platform contents</span>
+                <span className="flex items-center gap-1">
+                  <Calendar className="h-4 w-4" />
+                  Processed: {new Date(firstItem.job_created).toLocaleString()}
+                </span>
+                <span className="flex items-center gap-1">
+                  <Target className="h-4 w-4" />
+                  Generated: {jobContent.length} platform contents
+                </span>
               </div>
             </div>
 
             {/* Content Items */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className={`grid gap-6 ${selectedPlatform === 'all' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'}`}>
               {jobContent.map((content) => (
                 <div key={content.id} className="bg-white rounded-xl shadow-sm border border-frost-gray-200 p-6">
                   <div className="flex items-center justify-between mb-4">
@@ -485,19 +754,24 @@ export default function ContentGallery() {
                       <div className="max-h-64 overflow-hidden">
                         {content.platform === 'twitter' || content.platform === 'telegram' ? (
                           <div className="space-y-3">
-                            {parseStructuredContent(content.content, content.platform).slice(0, 2).map((post: string, index: number) => (
-                              <div key={index} className="p-3 bg-gray-50 rounded-lg border">
-                                <div className="flex items-center gap-2 mb-2 font-semibold text-sm text-gray-700">
-                                  {content.platform === 'twitter' ? '🐦' : '✈️'} Post #{index + 1}
+                            {parseStructuredContent(content.content, content.platform).slice(0, 2).map((post: string, index: number) => {
+                              const isArabicContent = isArabic(post)
+                              const isFrenchContent = isFrench(post)
+                              return (
+                                <div key={index} className="p-3 bg-gray-50 rounded-lg border">
+                                  <div className="flex items-center gap-2 mb-2 font-semibold text-sm text-gray-700">
+                                    {content.platform === 'twitter' ? <MessageSquare className="h-4 w-4 text-blue-500" /> : <Square className="h-4 w-4 text-blue-600" />}
+                                    {content.platform === 'twitter' ? 'Tweet' : 'Post'} #{index + 1}
+                                  </div>
+                                  <div className={`text-gray-800 text-sm ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                                    {post.length > 200 ? post.substring(0, 200) + '...' : post}
+                                  </div>
                                 </div>
-                                <div className={`text-gray-800 text-sm ${isArabic(post) ? 'text-right' : ''}`} dir={isArabic(post) ? 'rtl' : 'ltr'}>
-                                  {post.length > 200 ? post.substring(0, 200) + '...' : post}
-                                </div>
-                              </div>
-                            ))}
+                              )
+                            })}
                             {parseStructuredContent(content.content, content.platform).length > 2 && (
                               <div className="text-center text-frost-gray-500 text-sm bg-gray-100 p-2 rounded">
-                                +{parseStructuredContent(content.content, content.platform).length - 2} more posts
+                                +{parseStructuredContent(content.content, content.platform).length - 2} {getLocalizedText('more posts', false, isFrench(content.content))}
                               </div>
                             )}
                           </div>
@@ -508,48 +782,60 @@ export default function ContentGallery() {
                                 const parsed = JSON.parse(content.content)
                                 if (content.platform === 'youtube') {
                                   const isArabicContent = isArabic(parsed.title || '') || isArabic(parsed.description || '') || isArabic(parsed.tldr || '')
+                                  const isFrenchContent = isFrench(parsed.title || '') || isFrench(parsed.description || '') || isFrench(parsed.tldr || '')
                                   return (
                                     <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                                      <h5 className={`font-bold text-red-700 mb-2 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>📺 {parsed.title}</h5>
+                                      <h5 className={`font-bold text-red-700 mb-2 flex items-center gap-2 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                                        <Play className="h-4 w-4 text-red-600" />
+                                        {parsed.title}
+                                      </h5>
                                       <p className={`text-sm text-gray-700 mb-2 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                                         {parsed.description?.length > 150 ? parsed.description.substring(0, 150) + '...' : parsed.description}
                                       </p>
                                       <div className="bg-yellow-50 border border-yellow-200 rounded p-2">
-                                        <p className={`text-xs font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>TLDR {parsed.tldr}</p>
+                                        <p className={`text-xs font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{getLocalizedText('TL;DR', isArabicContent, isFrenchContent)}: {parsed.tldr}</p>
                                       </div>
                                     </div>
                                   )
                                 }
                                 if (content.platform === 'short_article') {
                                   const isArabicContent = isArabic(parsed.title || '') || isArabic(parsed.tldr || '') || isArabic(parsed.intro || '')
+                                  const isFrenchContent = isFrench(parsed.title || '') || isFrench(parsed.tldr || '') || isFrench(parsed.intro || '')
                                   return (
                                     <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                                      <h5 className={`font-bold text-green-700 mb-2 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>📄 {parsed.title}</h5>
+                                      <h5 className={`font-bold text-green-700 mb-2 flex items-center gap-2 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                                        <FileTextIcon className="h-4 w-4 text-green-600" />
+                                        {parsed.title}
+                                      </h5>
                                       <div className="bg-yellow-50 border border-yellow-200 rounded p-2 mb-2">
-                                        <p className={`text-xs font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>TLDR {parsed.tldr}</p>
+                                        <p className={`text-xs font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{getLocalizedText('TL;DR', isArabicContent, isFrenchContent)}: {parsed.tldr}</p>
                                       </div>
                                       <p className={`text-sm text-gray-700 mb-2 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                                         {parsed.intro?.length > 150 ? parsed.intro.substring(0, 150) + '...' : parsed.intro}
                                       </p>
                                       <p className="text-xs text-gray-600">
-                                        {parsed.takeaways?.length || 0} key takeaways
+                                        {parsed.takeaways?.length || 0} {getLocalizedText('key takeaways', isArabicContent, isFrenchContent)}
                                       </p>
                                     </div>
                                   )
                                 }
                                 if (content.platform === 'long_article') {
                                   const isArabicContent = isArabic(parsed.title || '') || isArabic(parsed.tldr || '') || isArabic(parsed.introduction || '')
+                                  const isFrenchContent = isFrench(parsed.title || '') || isFrench(parsed.tldr || '') || isFrench(parsed.introduction || '')
                                   return (
                                     <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-                                      <h5 className={`font-bold text-purple-700 mb-2 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>📚 {parsed.title}</h5>
+                                      <h5 className={`font-bold text-purple-700 mb-2 flex items-center gap-2 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
+                                        <BookOpen className="h-4 w-4 text-purple-600" />
+                                        {parsed.title}
+                                      </h5>
                                       <div className="bg-yellow-50 border border-yellow-200 rounded p-2 mb-2">
-                                        <p className={`text-xs font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>TLDR {parsed.tldr}</p>
+                                        <p className={`text-xs font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{getLocalizedText('TL;DR', isArabicContent, isFrenchContent)}: {parsed.tldr}</p>
                                       </div>
                                       <p className={`text-sm text-gray-700 mb-2 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                                         {parsed.introduction?.length > 150 ? parsed.introduction.substring(0, 150) + '...' : parsed.introduction}
                                       </p>
                                       <p className="text-xs text-gray-600">
-                                        {parsed.sections?.length || 0} sections with detailed analysis
+                                        {parsed.sections?.length || 0} {getLocalizedText('sections with detailed analysis', isArabicContent, isFrenchContent)}
                                       </p>
                                     </div>
                                   )

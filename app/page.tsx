@@ -18,8 +18,8 @@ export default function HomePage() {
           <h1 className="text-xl font-bold text-frost-gray-900">AI Insight Agent</h1>
           <span className="text-sm text-frost-gray-600">
             {currentView === 'upload' && 'Upload & Process'}
-            {currentView === 'analytics' && 'Analytics'}
             {currentView === 'content' && 'Content Gallery'}
+            {currentView === 'analytics' && 'Analytics'}
           </span>
         </div>
       </div>
@@ -36,26 +36,26 @@ export default function HomePage() {
               <div className="flex items-center gap-3 mb-4">
                 <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl shadow-lg">
                   {currentView === 'upload' && <Upload className="h-5 w-5 md:h-6 md:w-6 text-white" />}
-                  {currentView === 'analytics' && <BarChart3 className="h-5 w-5 md:h-6 md:w-6 text-white" />}
                   {currentView === 'content' && <FileText className="h-5 w-5 md:h-6 md:w-6 text-white" />}
+                  {currentView === 'analytics' && <BarChart3 className="h-5 w-5 md:h-6 md:w-6 text-white" />}
                 </div>
                 <h1 className="text-2xl md:text-3xl font-bold text-frost-gray-900">
                   {currentView === 'upload' && 'Upload & Process'}
-                  {currentView === 'analytics' && 'Analytics Dashboard'}
                   {currentView === 'content' && 'Content Gallery'}
+                  {currentView === 'analytics' && 'Analytics Dashboard'}
                 </h1>
               </div>
               <p className="text-sm md:text-base text-frost-gray-600">
                 {currentView === 'upload' && 'Upload your transcript files and generate multichannel content'}
-                {currentView === 'analytics' && 'View statistics and performance metrics'}
                 {currentView === 'content' && 'Browse and download generated content'}
+                {currentView === 'analytics' && 'View statistics and performance metrics'}
               </p>
             </div>
 
             {/* Page Content */}
             {currentView === 'upload' && <UploadSection />}
-            {currentView === 'analytics' && <AnalyticsDashboard />}
             {currentView === 'content' && <ContentGallery />}
+            {currentView === 'analytics' && <AnalyticsDashboard />}
           </div>
         </div>
       </div>

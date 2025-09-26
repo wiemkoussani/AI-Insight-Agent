@@ -232,26 +232,26 @@ RESPOND WITH ONLY THE JSON OBJECT - NO OTHER TEXT."""
         logger.info("Creating fallback Twitter content")
         
         fallback_tweets = [
-            "💡 Here's an interesting insight worth sharing with everyone.",
-            "🔥 This perspective really changes how we think about things.",
-            "📊 The data shows some fascinating trends emerging.",
-            "🚀 Innovation happens when we challenge conventional thinking.",
-            "⭐ Quality insights make all the difference in understanding.",
-            "🎯 Focus on what truly matters for long-term success.",
-            "💪 Building expertise requires consistent learning and practice.",
-            "🌟 Excellence comes from attention to detail and dedication.",
-            "🔍 Looking deeper reveals patterns others might miss.",
-            "✨ Great ideas emerge from thoughtful analysis and creativity.",
-            "📈 Growth mindset opens up unlimited possibilities for improvement.",
-            "🎨 Creative solutions often come from unexpected perspectives.",
-            "⚡ Speed and efficiency matter in today's competitive landscape.",
-            "🌍 Global trends shape local opportunities in surprising ways.",
-            "🔧 The right tools can dramatically improve productivity and outcomes.",
-            "📚 Continuous learning is the key to staying relevant and valuable.",
-            "🎪 Engaging content creates meaningful connections with audiences.",
-            "🏆 Success requires both strategic thinking and tactical execution.",
-            "💎 Value creation should be the focus of every business decision.",
-            "🚦 Clear communication prevents misunderstandings and builds trust."
+            "Here's an interesting insight worth sharing with everyone.",
+            "This perspective really changes how we think about things.",
+            "The data shows some fascinating trends emerging.",
+            "Innovation happens when we challenge conventional thinking.",
+            "Quality insights make all the difference in understanding.",
+            "Focus on what truly matters for long-term success.",
+            "Building expertise requires consistent learning and practice.",
+            "Excellence comes from attention to detail and dedication.",
+            "Looking deeper reveals patterns others might miss.",
+            "Great ideas emerge from thoughtful analysis and creativity.",
+            "Growth mindset opens up unlimited possibilities for improvement.",
+            "Creative solutions often come from unexpected perspectives.",
+            "Speed and efficiency matter in today's competitive landscape.",
+            "Global trends shape local opportunities in surprising ways.",
+            "The right tools can dramatically improve productivity and outcomes.",
+            "Continuous learning is the key to staying relevant and valuable.",
+            "Engaging content creates meaningful connections with audiences.",
+            "Success requires both strategic thinking and tactical execution.",
+            "Value creation should be the focus of every business decision.",
+            "Clear communication prevents misunderstandings and builds trust."
         ]
         
         return {"tweets": fallback_tweets}

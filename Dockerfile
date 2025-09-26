@@ -52,6 +52,10 @@ COPY --from=builder /app/package*.json ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/next.config.js ./
 
+# Rebuild native modules to match the runtime environment
+RUN npm rebuild better-sqlite3 --build-from-source && \
+    npm cache clean --force
+
 # Copy Python backend code
 COPY cli/ ./cli/
 COPY core/ ./core/
