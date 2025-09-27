@@ -93,8 +93,6 @@ A powerful AI-driven content generation platform that transforms transcript file
    # Terminal 1: Start Next.js
    npm run dev
 
-   # Terminal 2: Start Python backend
-   python -m uvicorn app.api:app --reload --port 8000
    ```
 
 ## ⚙️ Configuration

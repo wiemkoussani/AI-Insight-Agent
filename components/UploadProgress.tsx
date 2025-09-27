@@ -120,9 +120,6 @@ export default function UploadProgress({
             {!isUploading && !isProcessing && progress === 100 && <><PartyPopper className="h-5 w-5 inline mr-1" /> Processing Complete!</>}
           </h3>
           
-          <p className="text-gray-600 text-sm">
-            {currentMessage}{dots}
-          </p>
         </div>
 
         {/* File Info */}
@@ -150,22 +147,24 @@ export default function UploadProgress({
           </div>
         )}
 
-        {/* Progress Bar */}
-        <div className="mb-6">
-          <div className="flex justify-between text-sm text-gray-600 mb-2">
-            <span>Progress</span>
-            <span>{progress}%</span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
-            <div 
-              className="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-500 ease-out relative"
-              style={{ width: `${progress}%` }}
-            >
-              {/* Shimmer effect */}
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-30 animate-pulse"></div>
+        {/* Progress Bar - Only show when no detailed steps are shown */}
+        {!((isUploading && processingStep) || (isProcessing && processingStep)) && (
+          <div className="mb-6">
+            <div className="flex justify-between text-sm text-gray-600 mb-2">
+              <span>Progress</span>
+              <span>{progress}%</span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+              <div 
+                className="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-500 ease-out relative"
+                style={{ width: `${progress}%` }}
+              >
+                {/* Shimmer effect */}
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-30 animate-pulse"></div>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Status Icons */}
         <div className="flex justify-center gap-4">
