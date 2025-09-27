@@ -558,20 +558,23 @@ export default function ContentGallery() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-frost-primary"></div>
-        <span className="ml-3 text-frost-gray-600">Loading content...</span>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500"></div>
+        <span className="ml-3 text-gray-600">Loading content...</span>
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
-        <div className="text-red-600 mb-2">Failed to load content</div>
-        <div className="text-red-700 text-sm">{error}</div>
+      <div className="modern-card p-8 text-center">
+        <div className="text-red-600 mb-2 text-lg font-semibold">Failed to load content</div>
+        <div className="text-red-700 text-sm mb-4">{error}</div>
         <button
           onClick={fetchContent}
-          className="mt-4 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors"
+          className="btn-primary"
+          style={{ 
+            background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 50%, #8B5CF6 100%)' 
+          }}
         >
           Try Again
         </button>
@@ -581,10 +584,10 @@ export default function ContentGallery() {
 
   if (contentData.length === 0) {
     return (
-      <div className="text-center py-12 bg-frost-gray-50 rounded-lg">
-        <Layers className="h-12 w-12 text-frost-gray-400 mx-auto mb-4" />
-        <h2 className="text-xl font-semibold text-frost-gray-900 mb-2">No Content Generated Yet</h2>
-        <p className="text-frost-gray-600">Upload a transcript to start generating amazing content!</p>
+      <div className="text-center py-12 modern-card">
+        <Layers className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+        <h2 className="heading-3 mb-2">No Content Generated Yet</h2>
+        <p className="text-gray-600">Upload a transcript to start generating amazing content!</p>
       </div>
     )
   }
@@ -630,20 +633,20 @@ export default function ContentGallery() {
         .platform-long_article { background-color: #7c3aed; color: white; }
       `}</style>
       {/* Header with Stats and Controls */}
-      <div className="bg-white rounded-xl shadow-sm border border-frost-gray-200 p-6">
-        <div className="space-y-4">
+      <div className="modern-card p-6">
+        <div className="space-y-6">
           {/* Top row: Download button and stats */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-6">
-              <button
-                onClick={downloadAllContent}
-                className="bg-gradient-to-r from-frost-primary to-frost-secondary text-white px-4 py-2 rounded-lg hover:shadow-lg transition-all duration-200 flex items-center gap-2"
-              >
-                <Download className="h-4 w-4" />
-                Download All
-              </button>
+              <div className="flex items-center gap-6">
+                <button
+                  onClick={downloadAllContent}
+                  className="download-all-btn flex items-center gap-2"
+                >
+                  <Download className="h-4 w-4" />
+                  Download All
+                </button>
               
-              <div className="flex items-center gap-4 text-sm text-frost-gray-600">
+              <div className="flex items-center gap-4 text-sm text-gray-600">
                 <div className="flex items-center gap-2">
                   <FileText className="h-4 w-4" />
                   <span>{contentData.length} outputs</span>
@@ -660,31 +663,23 @@ export default function ContentGallery() {
             </div>
           </div>
 
-          {/* Bottom row: Platform Tabs */}
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setSelectedPlatform('all')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                selectedPlatform === 'all'
-                  ? 'bg-frost-primary text-white'
-                  : 'bg-frost-gray-100 text-frost-gray-700 hover:bg-frost-gray-200'
-              }`}
-            >
-              ALL PLATFORMS
-            </button>
-            {platforms.map(platform => (
+            {/* Bottom row: Platform Tabs */}
+            <div className="flex flex-wrap gap-2">
               <button
-                key={platform}
-                onClick={() => setSelectedPlatform(platform)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  selectedPlatform === platform
-                    ? 'bg-frost-primary text-white'
-                    : 'bg-frost-gray-100 text-frost-gray-700 hover:bg-frost-gray-200'
-                }`}
+                onClick={() => setSelectedPlatform('all')}
+                className={`platform-filter-btn ${selectedPlatform === 'all' ? 'active' : ''}`}
               >
-                {platform.replace('_', ' ').toUpperCase()}
+                ALL PLATFORMS
               </button>
-            ))}
+              {platforms.map(platform => (
+                <button
+                  key={platform}
+                  onClick={() => setSelectedPlatform(platform)}
+                  className={`platform-filter-btn ${selectedPlatform === platform ? 'active' : ''}`}
+                >
+                  {platform.replace('_', ' ').toUpperCase()}
+                </button>
+              ))}
           </div>
         </div>
       </div>
@@ -699,7 +694,12 @@ export default function ContentGallery() {
         return (
           <div key={jobId} className="space-y-4">
             {/* File Header */}
-            <div className="bg-gradient-to-r from-frost-gray-800 to-frost-primary text-white rounded-xl p-6">
+            <div 
+              className="text-white rounded-2xl p-6 shadow-soft"
+              style={{ 
+                background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 50%, #8B5CF6 100%)' 
+              }}
+            >
               <h3 className="text-xl font-bold mb-2 flex items-center gap-2">
                 <Folder className="h-5 w-5" />
                 {fileName}
@@ -719,7 +719,7 @@ export default function ContentGallery() {
             {/* Content Items */}
             <div className={`grid gap-6 ${selectedPlatform === 'all' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'}`}>
               {jobContent.map((content) => (
-                <div key={content.id} className="bg-white rounded-xl shadow-sm border border-frost-gray-200 p-6">
+                <div key={content.id} className="modern-card p-6 modern-card-hover">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
                       <span className={`platform-badge platform-${content.platform}`}>
@@ -729,14 +729,14 @@ export default function ContentGallery() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setExpandedContent(expandedContent === content.id ? null : content.id)}
-                        className="p-2 text-frost-gray-600 hover:text-frost-primary hover:bg-frost-gray-100 rounded-lg transition-colors"
+                        className="p-2 text-gray-600 hover:text-primary-600 hover:bg-gray-100 rounded-xl transition-all duration-300 hover:scale-110"
                         title="View full content"
                       >
                         <Eye className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => downloadContent(content)}
-                        className="p-2 text-frost-gray-600 hover:text-frost-primary hover:bg-frost-gray-100 rounded-lg transition-colors"
+                        className="p-2 text-gray-600 hover:text-primary-600 hover:bg-gray-100 rounded-xl transition-all duration-300 hover:scale-110"
                         title="Download content"
                       >
                         <Download className="h-4 w-4" />
@@ -863,23 +863,23 @@ export default function ContentGallery() {
                       </div>
                     )}
 
-                    {/* Metadata */}
-                    <div className="bg-frost-gray-50 rounded-lg p-4">
-                      <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div className="flex items-center gap-2">
-                          <Calendar className="h-4 w-4 text-frost-gray-500" />
-                          <span className="text-frost-gray-700">
-                            {new Date(content.created_at).toLocaleDateString()}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Clock className="h-4 w-4 text-frost-gray-500" />
-                          <span className="text-frost-gray-700">
-                            {content.generation_time ? `${content.generation_time}s` : 'N/A'}
-                          </span>
+                      {/* Metadata */}
+                      <div className="bg-gray-50 rounded-xl p-4">
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                          <div className="flex items-center gap-2">
+                            <Calendar className="h-4 w-4 text-gray-500" />
+                            <span className="text-gray-700">
+                              {new Date(content.created_at).toLocaleDateString()}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Clock className="h-4 w-4 text-gray-500" />
+                            <span className="text-gray-700">
+                              {content.generation_time ? `${content.generation_time}s` : 'N/A'}
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
                   </div>
                 </div>
               ))}

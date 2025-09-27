@@ -1,6 +1,6 @@
 'use client'
 
-import { Home, Upload, Cpu, Layers, Clock, BarChart3 } from 'lucide-react'
+import { Snowflake, Zap, Upload, Layers, BarChart3 } from 'lucide-react'
 
 interface SidebarProps {
   currentView: string
@@ -15,16 +15,26 @@ const navigationItems = [
 
 export default function Sidebar({ currentView, onViewChange }: SidebarProps) {
   return (
-    <div className="hidden md:block w-64 bg-white border-r border-frost-gray-200 shadow-sm">
+    <div className="hidden md:block w-72 bg-white border-r border-gray-200 shadow-soft">
       <div className="p-6">
-        {/* Logo */}
+        {/* Logo FrostBridge */}
         <div className="flex items-center gap-3 mb-8">
-          <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl shadow-lg">
-            <Home className="h-6 w-6 text-white" />
+          <div className="relative">
+            <div 
+              className="p-3 rounded-2xl shadow-lg transition-all duration-300 hover:scale-105"
+              style={{ 
+                background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 50%, #8B5CF6 100%)' 
+              }}
+            >
+              <Snowflake className="h-6 w-6 text-white" />
+            </div>
+            <div className="absolute -top-1 -right-1 w-4 h-4 bg-white rounded-full flex items-center justify-center shadow-sm">
+              <Zap className="w-3 h-3 text-purple-600" />
+            </div>
           </div>
           <div>
-            <h1 className="text-xl font-bold text-frost-gray-900">Insight Agent</h1>
-            <p className="text-xs text-frost-gray-600">Multichannel Content</p>
+            <h1 className="text-xl font-bold text-gray-900">Insight Agent</h1>
+            <p className="text-sm text-gray-600">Multichannel Content</p>
           </div>
         </div>
 
@@ -38,11 +48,7 @@ export default function Sidebar({ currentView, onViewChange }: SidebarProps) {
               <button
                 key={item.id}
                 onClick={() => onViewChange(item.id)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-all duration-200 ${
-                  isActive
-                    ? 'bg-gradient-to-r from-frost-primary to-frost-secondary text-white shadow-md'
-                    : 'text-frost-gray-700 hover:bg-frost-gray-100 hover:text-frost-primary'
-                }`}
+                className={`nav-item w-full ${isActive ? 'active' : ''}`}
               >
                 <Icon className="h-5 w-5" />
                 <span className="font-medium">{item.name}</span>
@@ -51,14 +57,14 @@ export default function Sidebar({ currentView, onViewChange }: SidebarProps) {
           })}
         </nav>
 
-        {/* Footer */}
-        <div className="mt-12 pt-6 border-t border-frost-gray-200">
-          <div className="text-center">
-            <div className="text-xs text-frost-gray-400">
-              Transform content across platforms
+            {/* Footer */}
+            <div className="mt-12 pt-6 border-t border-gray-200">
+              <div className="text-center">
+                <div className="text-xs text-gray-500">
+                  @2025 FrostBridge Media Studio
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
       </div>
     </div>
   )

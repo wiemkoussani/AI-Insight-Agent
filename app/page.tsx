@@ -11,12 +11,12 @@ export default function HomePage() {
   const [currentView, setCurrentView] = useState('upload')
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row" style={{ background: 'var(--frost-gray-50)' }}>
+    <div className="min-h-screen flex flex-col md:flex-row bg-gray-50">
       {/* Mobile Header */}
-      <div className="md:hidden bg-white border-b border-frost-gray-200 p-4">
+      <div className="md:hidden bg-white border-b border-gray-200 p-4 shadow-soft">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-bold text-frost-gray-900">AI Insight Agent</h1>
-          <span className="text-sm text-frost-gray-600">
+          <h1 className="text-xl font-bold text-gray-900">AI Insight Agent</h1>
+          <span className="text-sm text-gray-600">
             {currentView === 'upload' && 'Upload & Process'}
             {currentView === 'content' && 'Content Gallery'}
             {currentView === 'analytics' && 'Analytics'}
@@ -32,24 +32,31 @@ export default function HomePage() {
         <div className="flex-1 p-4 md:p-6 lg:p-8">
           <div className="max-w-7xl mx-auto">
             {/* Page Header */}
-            <div className="mb-6 md:mb-8">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl shadow-lg">
-                  {currentView === 'upload' && <Upload className="h-5 w-5 md:h-6 md:w-6 text-white" />}
-                  {currentView === 'content' && <FileText className="h-5 w-5 md:h-6 md:w-6 text-white" />}
-                  {currentView === 'analytics' && <BarChart3 className="h-5 w-5 md:h-6 md:w-6 text-white" />}
+            <div className="mb-8">
+              <div className="flex items-center gap-4 mb-4">
+                <div 
+                  className="p-3 rounded-2xl shadow-soft"
+                  style={{ 
+                    background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 50%, #8B5CF6 100%)' 
+                  }}
+                >
+                  {currentView === 'upload' && <Upload className="h-6 w-6 md:h-7 md:w-7 text-white" />}
+                  {currentView === 'content' && <FileText className="h-6 w-6 md:h-7 md:w-7 text-white" />}
+                  {currentView === 'analytics' && <BarChart3 className="h-6 w-6 md:h-7 md:w-7 text-white" />}
                 </div>
-                <h1 className="text-2xl md:text-3xl font-bold text-frost-gray-900">
-                  {currentView === 'upload' && 'Upload & Process'}
-                  {currentView === 'content' && 'Content Gallery'}
-                  {currentView === 'analytics' && 'Analytics Dashboard'}
-                </h1>
+                <div>
+                  <h1 className="heading-2">
+                    {currentView === 'upload' && 'Upload & Process'}
+                    {currentView === 'content' && 'Content Gallery'}
+                    {currentView === 'analytics' && 'Analytics Dashboard'}
+                  </h1>
+                  <p className="text-gray-600 mt-1">
+                    {currentView === 'upload' && 'Upload your transcript files and generate multichannel content'}
+                    {currentView === 'content' && 'Browse and download generated content'}
+                    {currentView === 'analytics' && 'View statistics and performance metrics'}
+                  </p>
+                </div>
               </div>
-              <p className="text-sm md:text-base text-frost-gray-600">
-                {currentView === 'upload' && 'Upload your transcript files and generate multichannel content'}
-                {currentView === 'content' && 'Browse and download generated content'}
-                {currentView === 'analytics' && 'View statistics and performance metrics'}
-              </p>
             </div>
 
             {/* Page Content */}
