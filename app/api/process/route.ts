@@ -8,7 +8,7 @@ const execAsync = promisify(require('child_process').exec)
 
 export async function POST(request: NextRequest) {
   try {
-    const { fileName, filePath, wasabiKey } = await request.json()
+    const { fileName, filePath, wasabiKey, platforms: selectedPlatforms } = await request.json()
 
     if (!fileName || !filePath) {
       return NextResponse.json({ 
@@ -26,7 +26,8 @@ export async function POST(request: NextRequest) {
 
     // Call the Python CLI to process the file
     try {
-      const pythonCommand = `python cli/main.py process --file "${processingKey}" --config config/config.json`
+      const platformsParam = selectedPlatforms ? `--platforms "${selectedPlatforms.join(',')}"` : ''
+      const pythonCommand = `python cli/main.py process --file "${processingKey}" --config config/config.json ${platformsParam}`
       console.log(`Executing: ${pythonCommand}`)
       
       const { stdout, stderr } = await execAsync(pythonCommand, {

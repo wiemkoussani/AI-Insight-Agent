@@ -64,7 +64,11 @@ export default function ContentGallery() {
         const url = window.URL.createObjectURL(blob)
         const a = document.createElement('a')
         a.href = url
-        a.download = `${content.platform}_${content.id}_${new Date().toISOString().split('T')[0]}.json`
+        
+        // Determine file extension based on platform
+        const extension = (content.platform === 'twitter' || content.platform === 'telegram') ? '.md' : '.json'
+        a.download = `${content.platform}_${content.id}_${new Date().toISOString().split('T')[0]}${extension}`
+        
         document.body.appendChild(a)
         a.click()
         window.URL.revokeObjectURL(url)
@@ -167,6 +171,7 @@ export default function ContentGallery() {
         'Post': 'منشور',
         'Tweet': 'تغريدة',
         'Tags': 'العلامات',
+        'Description': 'الوصف',
         'Generated': 'تم إنشاؤه',
         'characters': 'حرف',
         'words': 'كلمة',
@@ -190,6 +195,7 @@ export default function ContentGallery() {
         'Post': 'Publication',
         'Tweet': 'Tweet',
         'Tags': 'Étiquettes',
+        'Description': 'Description',
         'Generated': 'Généré',
         'characters': 'caractères',
         'words': 'mots',
@@ -222,10 +228,10 @@ export default function ContentGallery() {
         
         return (
           <div key={index} className={`${platform}-post mb-4 p-4 bg-gray-50 rounded-lg border`}>
-            <div className={`${platform}-header flex items-center justify-between mb-2 font-semibold text-sm`}>
+            <div className={`${platform}-header flex items-center justify-between mb-2 font-semibold text-sm ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
               <div className="flex items-center gap-2">
                 {platform === 'twitter' ? <MessageSquare className="h-4 w-4 text-blue-500" /> : <Square className="h-4 w-4 text-blue-600" />}
-                {platform === 'twitter' ? 'Tweet' : 'Post'} #{index + 1}
+                {platform === 'twitter' ? getLocalizedText('Tweet', isArabicContent, isFrenchContent) : getLocalizedText('Post', isArabicContent, isFrenchContent)} #{index + 1}
               </div>
               <button
                 onClick={() => toggleSection(sectionId)}
@@ -272,10 +278,10 @@ export default function ContentGallery() {
               
               {/* Description Section with arrow */}
               <div className="mb-3">
-                <div className="flex items-center justify-between mb-2">
+                <div className={`flex items-center justify-between mb-2 ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`text-sm font-medium text-gray-600 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <FileTextIcon className="h-4 w-4" />
-                    Description:
+                    {getLocalizedText('Description', isArabicContent, isFrenchContent)}:
                   </p>
                   <button
                     onClick={() => toggleSection(`${sectionId}-description`)}
@@ -291,7 +297,7 @@ export default function ContentGallery() {
               
               {/* TLDR Section with arrow */}
               <div className="bg-yellow-50 border border-yellow-200 rounded p-3 mb-3">
-                <div className="flex items-center justify-between">
+                <div className={`flex items-center justify-between ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`text-sm font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     {getLocalizedText('TL;DR', isArabicContent, isFrenchContent)}: {parsed.tldr}
                   </p>
@@ -300,7 +306,7 @@ export default function ContentGallery() {
               
               {/* Tags Section with arrow */}
               <div className="mt-3">
-                <div className="flex items-center justify-between mb-2">
+                <div className={`flex items-center justify-between mb-2 ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`text-sm text-gray-600 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <Hash className="h-4 w-4" />
                     {getLocalizedText('Tags', isArabicContent, isFrenchContent)}:
@@ -344,12 +350,14 @@ export default function ContentGallery() {
               
               {/* TLDR Section */}
               <div className="bg-yellow-50 border border-yellow-200 rounded p-3 mb-4">
-                    <p className={`text-sm font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{getLocalizedText('TL;DR', isArabicContent, isFrenchContent)}: {parsed.tldr}</p>
+                <div className={`flex items-center justify-between ${isArabicContent ? 'flex-row-reverse' : ''}`}>
+                  <p className={`text-sm font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{getLocalizedText('TL;DR', isArabicContent, isFrenchContent)}: {parsed.tldr}</p>
+                </div>
               </div>
               
               {/* Introduction Section with arrow */}
               <div className="text-gray-700 mb-4">
-                <div className="flex items-center justify-between mb-2">
+                <div className={`flex items-center justify-between mb-2 ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`font-medium flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <BookOpen className="h-4 w-4" />
                     {getLocalizedText('Introduction', isArabicContent, isFrenchContent)}:
@@ -368,7 +376,7 @@ export default function ContentGallery() {
               
               {/* Key Takeaways Section with arrow */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
+                <div className={`flex items-center justify-between ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`font-medium text-gray-800 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <CheckCircle className="h-4 w-4" />
                     {getLocalizedText('Key Takeaways', isArabicContent, isFrenchContent)}:
@@ -394,7 +402,7 @@ export default function ContentGallery() {
               
               {/* Conclusion Section with arrow */}
               <div className="mt-4 text-gray-700">
-                <div className="flex items-center justify-between mb-2">
+                <div className={`flex items-center justify-between mb-2 ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`font-medium flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <Quote className="h-4 w-4" />
                     {getLocalizedText('Conclusion', isArabicContent, isFrenchContent)}:
@@ -431,12 +439,14 @@ export default function ContentGallery() {
               
               {/* TLDR Section */}
               <div className="bg-yellow-50 border border-yellow-200 rounded p-3 mb-4">
-                    <p className={`text-sm font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{getLocalizedText('TL;DR', isArabicContent, isFrenchContent)}: {parsed.tldr}</p>
+                <div className={`flex items-center justify-between ${isArabicContent ? 'flex-row-reverse' : ''}`}>
+                  <p className={`text-sm font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{getLocalizedText('TL;DR', isArabicContent, isFrenchContent)}: {parsed.tldr}</p>
+                </div>
               </div>
               
               {/* Introduction Section with arrow */}
               <div className="text-gray-700 mb-4">
-                <div className="flex items-center justify-between mb-2">
+                <div className={`flex items-center justify-between mb-2 ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`font-medium flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <BookOpen className="h-4 w-4" />
                     {getLocalizedText('Introduction', isArabicContent, isFrenchContent)}:
@@ -455,7 +465,7 @@ export default function ContentGallery() {
               
               {/* Sections with arrow */}
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
+                <div className={`flex items-center justify-between ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`font-medium text-gray-800 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <Layers className="h-4 w-4" />
                     {getLocalizedText('Sections', isArabicContent, isFrenchContent)}:
@@ -515,7 +525,7 @@ export default function ContentGallery() {
               
               {/* Conclusion Section with arrow */}
               <div className="mt-4 text-gray-700">
-                <div className="flex items-center justify-between mb-2">
+                <div className={`flex items-center justify-between mb-2 ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`font-medium flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <Quote className="h-4 w-4" />
                     {getLocalizedText('Conclusion', isArabicContent, isFrenchContent)}:
@@ -759,9 +769,9 @@ export default function ContentGallery() {
                               const isFrenchContent = isFrench(post)
                               return (
                                 <div key={index} className="p-3 bg-gray-50 rounded-lg border">
-                                  <div className="flex items-center gap-2 mb-2 font-semibold text-sm text-gray-700">
+                                  <div className={`flex items-center gap-2 mb-2 font-semibold text-sm text-gray-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                                     {content.platform === 'twitter' ? <MessageSquare className="h-4 w-4 text-blue-500" /> : <Square className="h-4 w-4 text-blue-600" />}
-                                    {content.platform === 'twitter' ? 'Tweet' : 'Post'} #{index + 1}
+                                    {content.platform === 'twitter' ? getLocalizedText('Tweet', isArabicContent, isFrenchContent) : getLocalizedText('Post', isArabicContent, isFrenchContent)} #{index + 1}
                                   </div>
                                   <div className={`text-gray-800 text-sm ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                                     {post.length > 200 ? post.substring(0, 200) + '...' : post}

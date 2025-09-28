@@ -721,7 +721,7 @@ class AsyncTranscriptProcessor:
             'attempts': max_retries + 1
         }
 
-    async def process_transcript(self, job_id: str, transcript_key: str) -> bool:
+    async def process_transcript(self, job_id: str, transcript_key: str, platforms: list = None) -> bool:
         """Main async processing pipeline with parallel content generation - SAME LOGIC AS SUPABASE VERSION"""
         try:
             logger.info(f"Starting async processing for job {job_id}: {transcript_key}")
@@ -770,7 +770,10 @@ class AsyncTranscriptProcessor:
                 logger.info("Skipping duplicate validation - Pinecone index is empty or validation disabled")
                 
             # Step 3: PARALLEL PROCESSING - Generate all platform content simultaneously
-            platforms = ['youtube', 'twitter', 'telegram', 'short_article', 'long_article']
+            if platforms is None:
+                platforms = ['youtube', 'twitter', 'telegram', 'short_article', 'long_article']
+            
+            logger.info(f"Processing platforms: {platforms}")
             
             logger.info(f"Starting parallel processing of {len(platforms)} platforms with retry logic")
             parallel_start_time = time.time()
@@ -1020,7 +1023,7 @@ class AsyncTranscriptProcessor:
         return await loop.run_in_executor(None, _sync_get_stats)
 
     # SYNC COMPATIBILITY METHODS (for existing code that calls sync methods)
-    def process_transcript_sync(self, job_id: str, transcript_key: str) -> bool:
+    def process_transcript_sync(self, job_id: str, transcript_key: str, platforms: list = None) -> bool:
         """Synchronous wrapper for backward compatibility"""
         try:
             # Create new event loop if none exists
@@ -1033,7 +1036,7 @@ class AsyncTranscriptProcessor:
                 asyncio.set_event_loop(asyncio.new_event_loop())
                 loop = asyncio.get_event_loop()
             
-            return loop.run_until_complete(self.process_transcript(job_id, transcript_key))
+            return loop.run_until_complete(self.process_transcript(job_id, transcript_key, platforms=platforms))
         except Exception as e:
             logger.error(f"Sync wrapper failed: {e}")
             return False

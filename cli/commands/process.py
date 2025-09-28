@@ -265,7 +265,7 @@ class ProcessCommand:
             logger.error(f"Failed to list jobs: {e}")
             return []
             
-    def process_file(self, transcript_path: str, async_mode: bool = True) -> bool:
+    def process_file(self, transcript_path: str, async_mode: bool = True, platforms: list = None) -> bool:
         """Process a single transcript file"""
         try:
             logger.info(f"Processing file: {transcript_path}")
@@ -279,10 +279,10 @@ class ProcessCommand:
             # Process the file
             if async_mode:
                 logger.info("Using async processing mode")
-                success = asyncio.run(self.processor.process_transcript(job_id, transcript_path))
+                success = asyncio.run(self.processor.process_transcript(job_id, transcript_path, platforms=platforms))
             else:
                 logger.info("Using sync processing mode")
-                success = self.processor.process_transcript_sync(job_id, transcript_path)
+                success = self.processor.process_transcript_sync(job_id, transcript_path, platforms=platforms)
             
             # Update final status
             final_status = 'completed' if success else 'failed'
@@ -304,7 +304,7 @@ class ProcessCommand:
             print(f"Processing failed: {e}")
             return False
             
-    def process_job(self, job_id: str, async_mode: bool = True) -> bool:
+    def process_job(self, job_id: str, async_mode: bool = True, platforms: list = None) -> bool:
         """Process an existing job by ID"""
         try:
             logger.info(f"Processing job: {job_id}")
@@ -327,10 +327,10 @@ class ProcessCommand:
             # Process the job
             if async_mode:
                 logger.info("Using async processing mode")
-                success = asyncio.run(self.processor.process_transcript(job_id, transcript_path))
+                success = asyncio.run(self.processor.process_transcript(job_id, transcript_path, platforms=platforms))
             else:
                 logger.info("Using sync processing mode")
-                success = self.processor.process_transcript_sync(job_id, transcript_path)
+                success = self.processor.process_transcript_sync(job_id, transcript_path, platforms=platforms)
             
             # Update final status
             final_status = 'completed' if success else 'failed'

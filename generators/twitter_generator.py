@@ -80,6 +80,10 @@ Requirements:
 5. Make tweets engaging and valuable
 6. Include relevant hashtags naturally in the tweet text
 7. Focus on actionable insights and engaging content
+8. IMPORTANT: All content must be in the SAME LANGUAGE as the input transcript
+9. If the transcript is in Arabic, all tweets must be in Arabic
+10. If the transcript is in French, all tweets must be in French
+11. If the transcript is in English, all tweets must be in English
 
 RESPOND WITH ONLY THE JSON OBJECT - NO OTHER TEXT."""
 

@@ -188,6 +188,11 @@ Examples:
         help='Maximum concurrent file processing (for watch command)'
     )
     
+    parser.add_argument(
+        '--platforms',
+        help='Comma-separated list of platforms to generate content for (e.g., youtube,twitter,telegram,short_article,long_article)'
+    )
+    
     return parser
 
 def main():
@@ -273,10 +278,12 @@ def process_single(args) -> int:
         
         if args.file:
             logger.info(f"Processing file: {args.file}")
-            success = cmd.process_file(args.file, async_mode=args.async_mode)
+            platforms = args.platforms.split(',') if args.platforms else None
+            success = cmd.process_file(args.file, async_mode=args.async_mode, platforms=platforms)
         else:
             logger.info(f"Processing job: {args.job_id}")
-            success = cmd.process_job(args.job_id, async_mode=args.async_mode)
+            platforms = args.platforms.split(',') if args.platforms else None
+            success = cmd.process_job(args.job_id, async_mode=args.async_mode, platforms=platforms)
             
         return 0 if success else 1
         

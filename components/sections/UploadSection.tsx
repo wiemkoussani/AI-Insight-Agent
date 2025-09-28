@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
-import { Upload, FileText, AlertCircle, CheckCircle, Download, Folder, Rocket, ClipboardList, FileUp } from 'lucide-react'
+import { Upload, FileText, AlertCircle, CheckCircle, Download, Folder, Rocket, ClipboardList, FileUp, Youtube, MessageSquare, Send, BookOpen, FileText as FileTextIcon } from 'lucide-react'
 import UploadProgress from '../UploadProgress'
 
 export default function UploadSection() {
@@ -12,6 +12,9 @@ export default function UploadSection() {
   const [errorMessage, setErrorMessage] = useState('')
   const [uploadProgress, setUploadProgress] = useState(0)
   const [showUploadSection, setShowUploadSection] = useState(true)
+  const [showPlatformSelection, setShowPlatformSelection] = useState(false)
+  const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([])
+  const [uploadResult, setUploadResult] = useState<any>(null)
   const [processingStep, setProcessingStep] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -77,15 +80,15 @@ export default function UploadSection() {
           setUploadProgress(100)
           setProcessingStep('Upload completed successfully!')
           
+          // Store the upload result for later use
+          setUploadResult(result)
+          
           setTimeout(() => {
             setUploadStatus('success')
             setIsUploading(false)
-            setIsProcessing(true)
+            setShowUploadSection(false)
+            setShowPlatformSelection(true)
             setUploadProgress(0)
-            setProcessingStep('Initializing AI content generation...')
-            
-            // Start realistic processing simulation
-            startRealisticProcessing(result)
           }, 1000) // Brief pause to show 100%
         } else {
           setUploadStatus('error')
@@ -105,15 +108,38 @@ export default function UploadSection() {
   }
 
   const startRealisticProcessing = async (uploadResult: any) => {
+    const selectedPlatforms = uploadResult.selectedPlatforms || []
+    
+    // Create dynamic processing steps based on selected platforms
+    const platformSteps = []
+    let progress = 25
+    
+    if (selectedPlatforms.includes('youtube')) {
+      platformSteps.push({ step: 'Generating YouTube video content...', progress: progress, duration: 4000 })
+      progress += 10
+    }
+    if (selectedPlatforms.includes('twitter')) {
+      platformSteps.push({ step: 'Creating engaging Twitter tweets...', progress: progress, duration: 3500 })
+      progress += 10
+    }
+    if (selectedPlatforms.includes('telegram')) {
+      platformSteps.push({ step: 'Crafting Telegram channel messages...', progress: progress, duration: 3000 })
+      progress += 10
+    }
+    if (selectedPlatforms.includes('short_article')) {
+      platformSteps.push({ step: 'Writing comprehensive short articles...', progress: progress, duration: 4000 })
+      progress += 10
+    }
+    if (selectedPlatforms.includes('long_article')) {
+      platformSteps.push({ step: 'Creating detailed long-form articles...', progress: progress, duration: 3500 })
+      progress += 10
+    }
+    
     const processingSteps = [
       { step: 'Initializing AI content generation...', progress: 5, duration: 1500 },
       { step: 'Analyzing transcript content and structure...', progress: 15, duration: 3000 },
       { step: 'Extracting key themes and topics...', progress: 25, duration: 2500 },
-      { step: 'Generating YouTube video content...', progress: 40, duration: 4000 },
-      { step: 'Creating engaging Twitter tweets...', progress: 55, duration: 3500 },
-      { step: 'Crafting Telegram channel messages...', progress: 70, duration: 3000 },
-      { step: 'Writing comprehensive short articles...', progress: 80, duration: 4000 },
-      { step: 'Creating detailed long-form articles...', progress: 80, duration: 3500 },
+      ...platformSteps,
       { step: 'Optimizing content for each platform...', progress: 80, duration: 2000 }
     ]
 
@@ -151,20 +177,22 @@ export default function UploadSection() {
         body: JSON.stringify({
           fileName: uploadResult.fileName,
           filePath: `uploads/${uploadResult.fileName}`,
-          wasabiKey: uploadResult.wasabiKey
+          wasabiKey: uploadResult.wasabiKey,
+          platforms: uploadResult.selectedPlatforms || []
         }),
       })
 
       // Update processing steps while waiting
       const stepInterval = setInterval(() => {
         setProcessingStep(prev => {
+          const selectedPlatforms = uploadResult.selectedPlatforms || []
           const steps = [
             'Processing your content with AI...',
-            'Generating content for all platforms...',
-            'Creating YouTube content...',
-            'Generating Twitter tweets...',
-            'Crafting Telegram messages...',
-            'Writing articles...',
+            `Generating content for ${selectedPlatforms.length} platform${selectedPlatforms.length > 1 ? 's' : ''}...`,
+            ...(selectedPlatforms.includes('youtube') ? ['Creating YouTube content...'] : []),
+            ...(selectedPlatforms.includes('twitter') ? ['Generating Twitter tweets...'] : []),
+            ...(selectedPlatforms.includes('telegram') ? ['Crafting Telegram messages...'] : []),
+            ...(selectedPlatforms.includes('short_article') || selectedPlatforms.includes('long_article') ? ['Writing articles...'] : []),
             'Optimizing content...',
             'Finalizing content generation...'
           ]
@@ -198,16 +226,21 @@ export default function UploadSection() {
         // Reset UI after longer success display
         setTimeout(() => {
           setShowUploadSection(true)
+          setShowPlatformSelection(false)
           setIsProcessing(false)
           setUploadedFile(null)
+          setUploadResult(null)
           setUploadProgress(0)
           setProcessingStep('')
           setUploadStatus('idle')
+          setSelectedPlatforms([])
           if (fileInputRef.current) {
             fileInputRef.current.value = ''
           }
-          // Refresh the page to show new content
-          window.location.reload()
+          // Redirect to content gallery instead of refreshing
+          window.location.href = '#content'
+          // Also trigger a custom event to switch view
+          window.dispatchEvent(new CustomEvent('switchToContent'))
         }, 8000) // 8 seconds total success display
       } else {
         console.error('Processing failed:', processResult.error)
@@ -229,6 +262,39 @@ export default function UploadSection() {
 
   const formatFileSize = (bytes: number) => {
     return (bytes / 1024).toFixed(1) + ' KB'
+  }
+
+  const handlePlatformToggle = (platform: string) => {
+    setSelectedPlatforms(prev => 
+      prev.includes(platform) 
+        ? prev.filter(p => p !== platform)
+        : [...prev, platform]
+    )
+  }
+
+  const handleSelectAll = () => {
+    setSelectedPlatforms(['youtube', 'twitter', 'telegram', 'short_article', 'long_article'])
+  }
+
+  const handleSelectNone = () => {
+    setSelectedPlatforms([])
+  }
+
+  const handleStartProcessing = () => {
+    if (selectedPlatforms.length === 0) {
+      alert('Please select at least one platform to generate content for.')
+      return
+    }
+    
+    if (!uploadResult) {
+      alert('Upload result not found. Please try uploading again.')
+      return
+    }
+    
+    setShowPlatformSelection(false)
+    setIsProcessing(true)
+    setProcessingStep('Initializing AI content generation...')
+    startRealisticProcessing({ ...uploadResult, selectedPlatforms })
   }
 
   return (
@@ -366,8 +432,94 @@ export default function UploadSection() {
         </div>
       )}
 
+      {/* Platform Selection Section */}
+      {showPlatformSelection && (
+        <div className="modern-card p-6 md:p-8">
+          <div className="text-center mb-6">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 flex items-center justify-center">
+              <CheckCircle className="h-8 w-8 text-white" />
+            </div>
+            <h3 className="text-xl font-bold text-gray-800 mb-2">Upload Successful!</h3>
+            <p className="text-gray-600">Now choose which platforms you want to generate content for:</p>
+          </div>
+
+          <div className="space-y-4">
+            {/* Platform Selection Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {[
+                { id: 'youtube', name: 'YouTube', icon: Youtube, description: 'Video titles, descriptions, tags' },
+                { id: 'twitter', name: 'Twitter', icon: MessageSquare, description: '20 engaging tweets' },
+                { id: 'telegram', name: 'Telegram', icon: Send, description: '5 channel posts' },
+                { id: 'short_article', name: 'Short Article', icon: FileTextIcon, description: 'Quick read articles' },
+                { id: 'long_article', name: 'Long Article', icon: BookOpen, description: 'Detailed analysis articles' }
+              ].map((platform) => (
+                <div
+                  key={platform.id}
+                  onClick={() => handlePlatformToggle(platform.id)}
+                  className={`p-4 rounded-xl border-2 cursor-pointer transition-all duration-300 ${
+                    selectedPlatforms.includes(platform.id)
+                      ? 'border-blue-500 bg-blue-50 shadow-md'
+                      : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 flex items-center justify-center text-gray-600">
+                      <platform.icon className="h-6 w-6" />
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-gray-800">{platform.name}</h4>
+                      <p className="text-sm text-gray-600">{platform.description}</p>
+                    </div>
+                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
+                      selectedPlatforms.includes(platform.id)
+                        ? 'border-blue-500 bg-blue-500'
+                        : 'border-gray-300'
+                    }`}>
+                      {selectedPlatforms.includes(platform.id) && (
+                        <CheckCircle className="h-4 w-4 text-white" />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Quick Selection Buttons */}
+            <div className="flex justify-center gap-4">
+              <button
+                onClick={handleSelectAll}
+                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+              >
+                Select All
+              </button>
+              <button
+                onClick={handleSelectNone}
+                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+              >
+                Select None
+              </button>
+            </div>
+
+            {/* Start Processing Button */}
+            <div className="flex justify-center pt-4">
+              <button
+                onClick={handleStartProcessing}
+                disabled={selectedPlatforms.length === 0}
+                className="btn-primary px-8 py-4 text-base disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-3"
+                style={{ 
+                  background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 50%, #8B5CF6 100%)' 
+                }}
+              >
+                <Rocket className="h-5 w-5" />
+                <span>Generate Content ({selectedPlatforms.length} platforms)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Processing Section - Only show when processing */}
-      {!showUploadSection && (isUploading || isProcessing) && (
+      {!showUploadSection && !showPlatformSelection && (isUploading || isProcessing) && (
         <div className="modern-card p-6 md:p-8">
           <UploadProgress
             isUploading={isUploading}

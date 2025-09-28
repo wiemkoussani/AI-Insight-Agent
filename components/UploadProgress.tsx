@@ -202,8 +202,6 @@ export default function UploadProgress({
                   >
                     {/* Shimmer effect */}
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-40 animate-pulse"></div>
-                    {/* Moving highlight */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-60 animate-ping"></div>
                   </div>
                 </div>
                 <div className="flex justify-between text-sm text-gray-500 mt-2">
@@ -240,8 +238,6 @@ export default function UploadProgress({
                   >
                     {/* Shimmer effect */}
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-40 animate-pulse"></div>
-                    {/* Moving highlight */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-60 animate-ping"></div>
                   </div>
                 </div>
                 <div className="flex justify-between text-sm text-gray-500 mt-2">
@@ -342,25 +338,6 @@ export default function UploadProgress({
         </div>
       )}
 
-      {/* Processing Particles */}
-      {isProcessing && (
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          {[...Array(6)].map((_, i) => (
-            <div
-              key={`particle-${i}`}
-              className="absolute animate-bounce"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 2}s`,
-                animationDuration: '3s'
-              }}
-            >
-              <div className="w-2 h-2 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full opacity-60"></div>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   )
 }

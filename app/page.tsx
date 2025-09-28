@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Upload, BarChart3, FileText, Home, Cpu, Layers, Clock, Search } from 'lucide-react'
 import Sidebar from '@/components/layout/Sidebar'
 import UploadSection from '@/components/sections/UploadSection'
@@ -9,6 +9,18 @@ import ContentGallery from '@/components/sections/ContentGallery'
 
 export default function HomePage() {
   const [currentView, setCurrentView] = useState('upload')
+
+  // Listen for custom event to switch to content view
+  useEffect(() => {
+    const handleSwitchToContent = () => {
+      setCurrentView('content')
+    }
+
+    window.addEventListener('switchToContent', handleSwitchToContent)
+    return () => {
+      window.removeEventListener('switchToContent', handleSwitchToContent)
+    }
+  }, [])
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-gray-50">

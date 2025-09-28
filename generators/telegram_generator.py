@@ -207,6 +207,10 @@ REQUIREMENTS:
 - Ask questions to encourage interaction
 - Use only standard ASCII characters
 - Valid JSON syntax only
+- IMPORTANT: All content must be in the SAME LANGUAGE as the input transcript
+- If the transcript is in Arabic, all posts must be in Arabic
+- If the transcript is in French, all posts must be in French
+- If the transcript is in English, all posts must be in English
 
 RESPOND WITH ONLY THE JSON OBJECT."""
 

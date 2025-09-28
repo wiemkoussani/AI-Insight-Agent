@@ -17,18 +17,14 @@ export async function POST(request: NextRequest) {
     let extension: string
 
     if (platform === 'twitter' || platform === 'telegram') {
-      // Create Markdown format for social media
+      // Create clean Markdown format for social media
       const posts = parseStructuredContent(content, platform)
-      formattedContent = `# ${platform.toUpperCase()} CONTENT\n\n`
-      formattedContent += `**Total Posts:** ${posts.length}\n`
-      formattedContent += `**Generated:** ${new Date().toISOString()}\n\n`
-      formattedContent += "---\n\n"
+      formattedContent = ''
       
+      // Simple, clean format - just the posts
       for (let i = 0; i < posts.length; i++) {
-        const icon = platform === 'twitter' ? '[TWITTER]' : '[TELEGRAM]'
-        formattedContent += `## ${icon} ${platform.charAt(0).toUpperCase() + platform.slice(1)} Post #${i + 1}\n\n`
+        formattedContent += `## Post ${i + 1}\n\n`
         formattedContent += `${posts[i]}\n\n`
-        formattedContent += "---\n\n"
       }
       
       mimeType = 'text/markdown'

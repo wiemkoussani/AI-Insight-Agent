@@ -61,8 +61,12 @@ Requirements:
 6. Include value propositions in the description
 7. Use keywords naturally throughout
 8. Make content that encourages engagement
+9. IMPORTANT: All content (title, description, tldr, tags) must be in the SAME LANGUAGE as the input transcript
+10. If the transcript is in Arabic, all output must be in Arabic
+11. If the transcript is in French, all output must be in French
+12. If the transcript is in English, all output must be in English
 
-TL;DR EXAMPLES:
+TL;DR EXAMPLES (English):
 - "Learn 3 proven strategies that increased my productivity by 300% in just 30 days."
 - "The psychology trick that makes people instantly trust you - backed by science."
 - "Why everything you know about [topic] is wrong, and what actually works."
