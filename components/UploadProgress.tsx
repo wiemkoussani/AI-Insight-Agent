@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { CheckCircle, Upload, Sparkles, Zap, Rocket, Star, Brain, FileText, Youtube, Send, Target, Wand2, PartyPopper } from 'lucide-react'
+import { CheckCircle, Upload, Sparkles, Zap, Rocket, Star, Brain, FileText, Youtube, Send, Target, Wand2, PartyPopper, Hash, BookOpen, FileUp } from 'lucide-react'
 
 interface UploadProgressProps {
   isUploading: boolean
@@ -88,6 +88,9 @@ export default function UploadProgress({
 
   if (!isUploading && !isProcessing && progress !== 100) return null
 
+  // Calculate progress for the file info rectangle
+  const fileInfoProgress = isUploading ? progress * 0.5 : isProcessing ? 50 + (progress * 0.5) : 100
+
   return (
     <div className="relative">
       {/* Main Progress Card */}
@@ -99,7 +102,7 @@ export default function UploadProgress({
             <div className={`w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center transition-all duration-500 ${
               isUploading ? 'animate-bounce' : isProcessing ? 'animate-pulse' : ''
             }`}>
-              {isUploading && <Upload className="h-8 w-8 text-white animate-pulse" />}
+              {isUploading && <FileUp className="h-8 w-8 text-white animate-pulse" />}
               {isProcessing && <Brain className="h-8 w-8 text-white" />}
               {!isUploading && !isProcessing && progress === 100 && (
                 <CheckCircle className="h-8 w-8 text-white" />
@@ -140,7 +143,7 @@ export default function UploadProgress({
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-lg font-bold text-blue-600">{progress}%</div>
+                <div className="text-lg font-bold text-blue-600">{Math.round(fileInfoProgress)}%</div>
                 <div className="text-xs text-gray-500">Complete</div>
               </div>
             </div>

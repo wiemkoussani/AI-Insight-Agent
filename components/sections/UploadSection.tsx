@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
-import { Upload, FileText, AlertCircle, CheckCircle, Download, Folder, Rocket, ClipboardList } from 'lucide-react'
+import { Upload, FileText, AlertCircle, CheckCircle, Download, Folder, Rocket, ClipboardList, FileUp } from 'lucide-react'
 import UploadProgress from '../UploadProgress'
 
 export default function UploadSection() {
@@ -261,7 +261,7 @@ export default function UploadSection() {
             
             <div className="space-y-6">
               <div className="mx-auto w-20 h-20 bg-gradient-primary rounded-2xl flex items-center justify-center shadow-soft">
-                <Upload className="h-10 w-10 text-white" />
+                <FileUp className="h-10 w-10 text-white" />
               </div>
               
                 <div>
