@@ -33,7 +33,7 @@ export default function Sidebar({ currentView, onViewChange }: SidebarProps) {
             </div>
           </div>
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Insight Agent</h1>
+            <h1 className="text-xl font-bold text-gray-900">Generation Agent</h1>
             <p className="text-sm text-gray-600">Multichannel Content</p>
           </div>
         </div>
@@ -61,7 +61,7 @@ export default function Sidebar({ currentView, onViewChange }: SidebarProps) {
             <div className="mt-12 pt-6 border-t border-gray-200">
               <div className="text-center">
                 <div className="text-xs text-gray-500">
-                  @2025 FrostBridge Media Studio
+                  @2025 Frost AI Fabric
                 </div>
               </div>
             </div>

@@ -24,6 +24,9 @@ export async function POST(request: NextRequest) {
     // Use wasabiKey if provided, otherwise fall back to filePath
     const processingKey = wasabiKey || filePath
 
+    // Let Python CLI handle job creation to avoid duplicates
+    let preJobId: string | null = null
+
     // Call the Python CLI to process the file
     try {
       const platformsParam = selectedPlatforms ? `--platforms "${selectedPlatforms.join(',')}"` : ''
@@ -52,8 +55,10 @@ export async function POST(request: NextRequest) {
         throw new Error(`Python CLI error: ${stderr}`)
       }
 
+      // Job status is now handled by Python CLI
     } catch (pythonError: any) {
       console.error('Python CLI execution failed:', pythonError)
+      // Job status is now handled by Python CLI
       return NextResponse.json({ 
         success: false, 
         error: `Python processing failed: ${pythonError?.message || 'Unknown error'}`,

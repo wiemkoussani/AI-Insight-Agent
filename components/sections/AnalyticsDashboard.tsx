@@ -6,6 +6,7 @@ import { BarChart3, TrendingUp, FileText, Clock, CheckCircle } from 'lucide-reac
 interface Statistics {
   total_jobs: number
   completed_jobs: number
+  active_jobs: number
   total_content: number
   content_by_platform: Record<string, number>
   recent_activity: Array<[string, number]>
@@ -15,19 +16,70 @@ export default function AnalyticsDashboard() {
   const [stats, setStats] = useState<Statistics | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const hasLoadedOnce = typeof window !== 'undefined' ? (window as any).__analyticsLoadedOnce === true : false
 
   useEffect(() => {
     fetchStatistics()
+    const id = setInterval(fetchStatistics, 3000)
+    return () => clearInterval(id)
+  }, [])
+
+  // Respond immediately to optimistic events without waiting for the next poll
+  useEffect(() => {
+    const onIncrement = () => {
+      setStats((prev) => {
+        if (!prev) return prev
+        const w = window as any
+        const optimisticDelta = Number(w.__optimisticActiveJobsDelta || 0)
+        return { ...prev, active_jobs: Math.max(0, (Number(prev.active_jobs) || 0) + 1) }
+      })
+    }
+    const onDecrement = () => {
+      setStats((prev) => {
+        if (!prev) return prev
+        return { ...prev, active_jobs: Math.max(0, (Number(prev.active_jobs) || 0) - 1) }
+      })
+    }
+    window.addEventListener('activeJobs:increment', onIncrement)
+    window.addEventListener('activeJobs:decrement', onDecrement)
+    return () => {
+      window.removeEventListener('activeJobs:increment', onIncrement)
+      window.removeEventListener('activeJobs:decrement', onDecrement)
+    }
   }, [])
 
   const fetchStatistics = async () => {
     try {
-      setLoading(true)
-      const response = await fetch('/api/statistics')
+      // Avoid toggling loading after first successful load to prevent UI flicker
+      if (!((window as any).__analyticsLoadedOnce)) {
+        setLoading(true)
+      }
+      const response = await fetch('/api/statistics', { cache: 'no-store' })
       const data = await response.json()
       
       if (data.success) {
-        setStats(data.data)
+        setStats((prev) => {
+          const next = data.data as Statistics
+          const w = window as any
+          const serverActive = Number(next.active_jobs) || 0
+          const lastServerActive = Number(w.__lastServerActiveJobs || 0)
+          let optimisticDelta = Number(w.__optimisticActiveJobsDelta || 0)
+
+          // If server active increased, it likely includes jobs we optimistically counted.
+          // Reduce optimistic delta accordingly to avoid double counting.
+          if (serverActive > lastServerActive && optimisticDelta > 0) {
+            const caughtUp = serverActive - lastServerActive
+            optimisticDelta = Math.max(0, optimisticDelta - caughtUp)
+            w.__optimisticActiveJobsDelta = optimisticDelta
+          }
+
+          // Persist the last server-reported value for next reconciliation
+          w.__lastServerActiveJobs = serverActive
+
+          const adjustedActive = Math.max(0, serverActive + optimisticDelta)
+          return { ...next, active_jobs: adjustedActive }
+        })
+        ;(window as any).__analyticsLoadedOnce = true
       } else {
         setError(data.error || 'Failed to fetch statistics')
       }
@@ -80,7 +132,7 @@ export default function AnalyticsDashboard() {
   return (
     <div className="space-y-6">
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
         <div className="modern-card p-6 modern-card-hover">
           <div className="flex items-center justify-between">
             <div>
@@ -89,6 +141,18 @@ export default function AnalyticsDashboard() {
             </div>
             <div className="p-3 bg-primary-100 rounded-xl">
               <FileText className="h-6 w-6 text-primary-600" />
+            </div>
+          </div>
+        </div>
+
+        <div className="modern-card p-6 modern-card-hover">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-600">Active Jobs</p>
+              <p className="text-3xl font-bold text-gray-900">{stats?.active_jobs ?? 0}</p>
+            </div>
+            <div className="p-3 bg-blue-100 rounded-xl">
+              <Clock className="h-6 w-6 text-blue-600" />
             </div>
           </div>
         </div>
@@ -116,7 +180,6 @@ export default function AnalyticsDashboard() {
             </div>
           </div>
         </div>
-
         <div className="modern-card p-6 modern-card-hover">
           <div className="flex items-center justify-between">
             <div>

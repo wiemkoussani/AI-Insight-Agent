@@ -5,7 +5,7 @@ const fs = require('fs')
 const path = require('path')
 
 async function testSetup() {
-  console.log('🧪 Testing AI Insight Agent setup...')
+  console.log('🧪 Testing AI Generation Agent setup...')
   
   try {
     // Test database initialization

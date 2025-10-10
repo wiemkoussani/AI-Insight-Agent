@@ -389,7 +389,8 @@ class TestCLIIntegration(unittest.TestCase):
                 mock_status.return_value = {
                     'database': 'connected',
                     'storage': 'accessible',
-                    'total_jobs': 0
+                    'total_jobs': 0,
+                    'active_jobs': 0
                 }
                 
                 with patch('sys.exit') as mock_exit:

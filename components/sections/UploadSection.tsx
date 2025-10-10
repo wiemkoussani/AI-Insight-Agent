@@ -217,6 +217,11 @@ export default function UploadSection() {
         // Jump directly from 80% to 100% - real processing is done
         setUploadProgress(100)
         setProcessingStep('🎉 Content generation completed successfully!')
+        // Remove optimistic increment now that the job is completed
+        try {
+          ;(window as any).__optimisticActiveJobsDelta = Math.max(0, ((window as any).__optimisticActiveJobsDelta || 0) - 1)
+          window.dispatchEvent(new CustomEvent('activeJobs:decrement'))
+        } catch {}
         
         // Show success state for longer
         setTimeout(() => {
@@ -245,6 +250,11 @@ export default function UploadSection() {
       } else {
         console.error('Processing failed:', processResult.error)
         setProcessingStep('❌ Processing failed. Please try again.')
+        // Roll back optimistic increment on failure
+        try {
+          ;(window as any).__optimisticActiveJobsDelta = Math.max(0, ((window as any).__optimisticActiveJobsDelta || 0) - 1)
+          window.dispatchEvent(new CustomEvent('activeJobs:decrement'))
+        } catch {}
         setTimeout(() => {
           setShowUploadSection(true)
           setIsProcessing(false)
@@ -253,6 +263,11 @@ export default function UploadSection() {
     } catch (processError) {
       console.error('Processing error:', processError)
       setProcessingStep('❌ Processing error occurred. Please try again.')
+      // Roll back optimistic increment on error
+      try {
+        ;(window as any).__optimisticActiveJobsDelta = Math.max(0, ((window as any).__optimisticActiveJobsDelta || 0) - 1)
+        window.dispatchEvent(new CustomEvent('activeJobs:decrement'))
+      } catch {}
       setTimeout(() => {
         setShowUploadSection(true)
         setIsProcessing(false)
@@ -294,6 +309,11 @@ export default function UploadSection() {
     setShowPlatformSelection(false)
     setIsProcessing(true)
     setProcessingStep('Initializing AI content generation...')
+    // Optimistically bump active jobs immediately on user action
+    try {
+      ;(window as any).__optimisticActiveJobsDelta = ((window as any).__optimisticActiveJobsDelta || 0) + 1
+      window.dispatchEvent(new CustomEvent('activeJobs:increment'))
+    } catch {}
     startRealisticProcessing({ ...uploadResult, selectedPlatforms })
   }
 

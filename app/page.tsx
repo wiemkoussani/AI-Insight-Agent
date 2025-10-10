@@ -27,7 +27,7 @@ export default function HomePage() {
       {/* Mobile Header */}
       <div className="md:hidden bg-white border-b border-gray-200 p-4 shadow-soft">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-bold text-gray-900">AI Insight Agent</h1>
+          <h1 className="text-xl font-bold text-gray-900">AI Generation Agent</h1>
           <span className="text-sm text-gray-600">
             {currentView === 'upload' && 'Upload & Process'}
             {currentView === 'content' && 'Content Gallery'}

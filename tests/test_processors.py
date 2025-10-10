@@ -370,7 +370,8 @@ class TestAsyncTranscriptProcessor:
         
         assert 'jobs_by_status' in stats
         assert 'total_jobs' in stats
-        assert stats['total_jobs'] == 2
+        # With new logic, total_jobs only counts completed jobs
+        assert stats['total_jobs'] == 1
 
 
 class TestErrorHandling:

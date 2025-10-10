@@ -1,4 +1,4 @@
-# AI Insight Agent
+# AI Generation Agent
 
 A powerful AI-driven content generation platform that transforms transcript files into multichannel content across YouTube, Twitter, Telegram, and long-form articles. Built with Next.js frontend and Python backend, featuring real-time processing, analytics, and cloud storage integration.
 

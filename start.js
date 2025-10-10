@@ -4,7 +4,7 @@ const { spawn } = require('child_process')
 const path = require('path')
 const fs = require('fs')
 
-console.log('Starting AI Insight Agent...')
+console.log('Starting AI Generation Agent...')
 
 // Check if node_modules exists
 if (!fs.existsSync(path.join(__dirname, 'node_modules'))) {

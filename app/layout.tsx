@@ -5,7 +5,7 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'AI Insight Agent',
+  title: 'AI Generation Agent',
   description: 'Transform transcripts into engaging multichannel content with advanced AI',
   icons: {
     icon: '/favicon.ico',

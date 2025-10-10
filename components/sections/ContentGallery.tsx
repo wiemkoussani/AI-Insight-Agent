@@ -22,6 +22,7 @@ export default function ContentGallery() {
   const [selectedPlatform, setSelectedPlatform] = useState<string>('all')
   const [expandedContent, setExpandedContent] = useState<number | null>(null)
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
+  const [downloadMenuFor, setDownloadMenuFor] = useState<number | null>(null)
 
   useEffect(() => {
     fetchContent()
@@ -102,6 +103,28 @@ export default function ContentGallery() {
       }
     } catch (error) {
       console.error('Download all failed:', error)
+    }
+  }
+
+  const downloadPdf = async (content: ContentItem) => {
+    try {
+      const res = await fetch('/api/content/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ platform: content.platform, content: content.content, title: content.platform })
+      })
+      if (!res.ok) return
+      const blob = await res.blob()
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${content.platform}_${content.id}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      window.URL.revokeObjectURL(url)
+      document.body.removeChild(a)
+    } catch (e) {
+      console.error('PDF download failed:', e)
     }
   }
 
@@ -229,7 +252,7 @@ export default function ContentGallery() {
         return (
           <div key={index} className={`${platform}-post mb-4 p-4 bg-gray-50 rounded-lg border`}>
             <div className={`${platform}-header flex items-center justify-between mb-2 font-semibold text-sm ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
-              <div className="flex items-center gap-2">
+                  <div className="relative flex items-center gap-2">
                 {platform === 'twitter' ? <MessageSquare className="h-4 w-4 text-blue-500" /> : <Square className="h-4 w-4 text-blue-600" />}
                 {platform === 'twitter' ? getLocalizedText('Tweet', isArabicContent, isFrenchContent) : getLocalizedText('Post', isArabicContent, isFrenchContent)} #{index + 1}
               </div>
@@ -281,7 +304,7 @@ export default function ContentGallery() {
                 <div className={`flex items-center justify-between mb-2 ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`text-sm font-medium text-gray-600 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <FileTextIcon className="h-4 w-4" />
-                    {getLocalizedText('Description', isArabicContent, isFrenchContent)}:
+                    <strong>{getLocalizedText('Description', isArabicContent, isFrenchContent)}:</strong>
                   </p>
                   <button
                     onClick={() => toggleSection(`${sectionId}-description`)}
@@ -299,7 +322,7 @@ export default function ContentGallery() {
               <div className="bg-yellow-50 border border-yellow-200 rounded p-3 mb-3">
                 <div className={`flex items-center justify-between ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`text-sm font-medium text-yellow-700 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
-                    {getLocalizedText('TL;DR', isArabicContent, isFrenchContent)}: {parsed.tldr}
+                    <strong>{getLocalizedText('TL;DR', isArabicContent, isFrenchContent)}:</strong> {parsed.tldr}
                   </p>
                 </div>
               </div>
@@ -309,7 +332,7 @@ export default function ContentGallery() {
                 <div className={`flex items-center justify-between mb-2 ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`text-sm text-gray-600 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <Hash className="h-4 w-4" />
-                    {getLocalizedText('Tags', isArabicContent, isFrenchContent)}:
+                    <strong>{getLocalizedText('Tags', isArabicContent, isFrenchContent)}:</strong>
                   </p>
                   <button
                     onClick={() => toggleSection(`${sectionId}-tags`)}
@@ -360,7 +383,7 @@ export default function ContentGallery() {
                 <div className={`flex items-center justify-between mb-2 ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`font-medium flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <BookOpen className="h-4 w-4" />
-                    {getLocalizedText('Introduction', isArabicContent, isFrenchContent)}:
+                    <strong>{getLocalizedText('Introduction', isArabicContent, isFrenchContent)}:</strong>
                   </p>
                   <button
                     onClick={() => toggleSection(`${sectionId}-intro`)}
@@ -379,7 +402,7 @@ export default function ContentGallery() {
                 <div className={`flex items-center justify-between ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`font-medium text-gray-800 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <CheckCircle className="h-4 w-4" />
-                    {getLocalizedText('Key Takeaways', isArabicContent, isFrenchContent)}:
+                    <strong>{getLocalizedText('Key Takeaways', isArabicContent, isFrenchContent)}:</strong>
                   </p>
                   <button
                     onClick={() => toggleSection(`${sectionId}-takeaways`)}
@@ -405,7 +428,7 @@ export default function ContentGallery() {
                 <div className={`flex items-center justify-between mb-2 ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`font-medium flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <Quote className="h-4 w-4" />
-                    {getLocalizedText('Conclusion', isArabicContent, isFrenchContent)}:
+                    <strong>{getLocalizedText('Conclusion', isArabicContent, isFrenchContent)}:</strong>
                   </p>
                   <button
                     onClick={() => toggleSection(`${sectionId}-conclusion`)}
@@ -449,7 +472,7 @@ export default function ContentGallery() {
                 <div className={`flex items-center justify-between mb-2 ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`font-medium flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <BookOpen className="h-4 w-4" />
-                    {getLocalizedText('Introduction', isArabicContent, isFrenchContent)}:
+                    <strong>{getLocalizedText('Introduction', isArabicContent, isFrenchContent)}:</strong>
                   </p>
                   <button
                     onClick={() => toggleSection(`${sectionId}-intro`)}
@@ -468,7 +491,7 @@ export default function ContentGallery() {
                 <div className={`flex items-center justify-between ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`font-medium text-gray-800 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <Layers className="h-4 w-4" />
-                    {getLocalizedText('Sections', isArabicContent, isFrenchContent)}:
+                    <strong>{getLocalizedText('Sections', isArabicContent, isFrenchContent)}:</strong>
                   </p>
                   <button
                     onClick={() => toggleSection(`${sectionId}-sections`)}
@@ -487,7 +510,7 @@ export default function ContentGallery() {
                           <div className="bg-blue-50 border border-blue-200 rounded p-3 mb-3">
                             <p className={`text-xs font-medium text-blue-700 mb-1 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                               <Lightbulb className="h-3 w-3" />
-                              {getLocalizedText('Case Study', isArabicContent, isFrenchContent)}:
+                              <strong>{getLocalizedText('Case Study', isArabicContent, isFrenchContent)}:</strong>
                             </p>
                             <p className={`text-xs text-blue-600 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>{section.case_study}</p>
                           </div>
@@ -496,7 +519,7 @@ export default function ContentGallery() {
                           <div className="bg-gray-50 border-l-4 border-purple-400 p-3 mb-3">
                             <p className={`text-xs font-medium text-gray-800 mb-1 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                               <Quote className="h-3 w-3" />
-                              {getLocalizedText('Key Quote', isArabicContent, isFrenchContent)}:
+                              <strong>{getLocalizedText('Key Quote', isArabicContent, isFrenchContent)}:</strong>
                             </p>
                             <p className={`text-xs text-gray-700 italic ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>"{section.key_quote}"</p>
                           </div>
@@ -505,7 +528,7 @@ export default function ContentGallery() {
                           <div className="bg-green-50 border border-green-200 rounded p-3">
                             <p className={`text-xs font-medium text-green-700 mb-2 flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                               <Star className="h-3 w-3" />
-                              {getLocalizedText('Key Highlights', isArabicContent, isFrenchContent)}:
+                              <strong>{getLocalizedText('Key Highlights', isArabicContent, isFrenchContent)}:</strong>
                             </p>
                             <ul className={`text-xs text-green-600 space-y-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                               {section.highlights.map((highlight: string, hIndex: number) => (
@@ -528,7 +551,7 @@ export default function ContentGallery() {
                 <div className={`flex items-center justify-between mb-2 ${isArabicContent ? 'flex-row-reverse' : ''}`}>
                   <p className={`font-medium flex items-center gap-1 ${isArabicContent ? 'text-right' : ''}`} dir={isArabicContent ? 'rtl' : 'ltr'}>
                     <Quote className="h-4 w-4" />
-                    {getLocalizedText('Conclusion', isArabicContent, isFrenchContent)}:
+                    <strong>{getLocalizedText('Conclusion', isArabicContent, isFrenchContent)}:</strong>
                   </p>
                   <button
                     onClick={() => toggleSection(`${sectionId}-conclusion`)}
@@ -744,13 +767,31 @@ export default function ContentGallery() {
                       >
                         <Eye className="h-4 w-4" />
                       </button>
-                      <button
-                        onClick={() => downloadContent(content)}
-                        className="p-2 text-gray-600 hover:text-primary-600 hover:bg-gray-100 rounded-xl transition-all duration-300 hover:scale-110"
-                        title="Download content"
-                      >
-                        <Download className="h-4 w-4" />
-                      </button>
+                      <div className="relative">
+                        <button
+                          onClick={() => setDownloadMenuFor(downloadMenuFor === content.id ? null : content.id)}
+                          className="p-2 text-gray-600 hover:text-primary-600 hover:bg-gray-100 rounded-xl transition-all duration-300 hover:scale-110"
+                          title="Download"
+                        >
+                          <Download className="h-4 w-4" />
+                        </button>
+                        {downloadMenuFor === content.id && (
+                          <div className="absolute right-0 mt-2 w-44 bg-white border border-gray-200 rounded-lg shadow-lg z-10">
+                            <button
+                              onClick={() => { setDownloadMenuFor(null); downloadContent(content) }}
+                              className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50"
+                            >
+                              {content.platform === 'twitter' || content.platform === 'telegram' ? 'Download MD' : 'Download JSON'}
+                            </button>
+                            <button
+                              onClick={() => { setDownloadMenuFor(null); downloadPdf(content) }}
+                              className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50"
+                            >
+                              Download PDF
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
 

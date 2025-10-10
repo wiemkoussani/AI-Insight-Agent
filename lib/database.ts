@@ -25,6 +25,7 @@ import { existsSync, mkdirSync } from 'fs'
 interface Statistics {
   total_jobs: number
   completed_jobs: number
+  active_jobs: number
   total_content: number
   content_by_platform: Record<string, number>
   recent_activity: Array<[string, number]>
@@ -133,20 +134,29 @@ export default class DatabaseManager {
     }
 
     try {
-      // Total jobs (excluding sample files)
+      // Total jobs = only completed jobs (excluding sample files)
       const totalJobs = this.db.prepare(`
         SELECT COUNT(*) as count FROM jobs 
-        WHERE transcript_path NOT LIKE '%sample_podcast%'
+        WHERE status = 'completed'
+        AND transcript_path NOT LIKE '%sample_podcast%'
         AND transcript_path NOT LIKE '%tech_interview%'
       `).get() as { count: number }
       
-      // Completed jobs (excluding sample files)
+      // Completed jobs (excluding sample files) - same as total jobs now
       const completedJobs = this.db.prepare(`
         SELECT COUNT(*) as count FROM jobs 
         WHERE status = ? 
         AND transcript_path NOT LIKE '%sample_podcast%'
         AND transcript_path NOT LIKE '%tech_interview%'
       `).get('completed') as { count: number }
+
+      // Active jobs = pending + processing (excluding sample files)
+      const activeJobs = this.db.prepare(`
+        SELECT COUNT(*) as count FROM jobs 
+        WHERE status IN ('pending', 'processing')
+        AND transcript_path NOT LIKE '%sample_podcast%'
+        AND transcript_path NOT LIKE '%tech_interview%'
+      `).get() as { count: number }
       
       // Total content (excluding sample files)
       const totalContent = this.db.prepare(`
@@ -181,6 +191,7 @@ export default class DatabaseManager {
       return {
         total_jobs: totalJobs.count,
         completed_jobs: completedJobs.count,
+        active_jobs: activeJobs.count,
         total_content: totalContent.count,
         content_by_platform: contentByPlatform.reduce((acc, item) => {
           acc[item.platform] = item.count
