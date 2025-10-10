@@ -56,3 +56,4 @@ uploads/*.wav
 
 # Processed files
 processed_files.json
+.vercel
