@@ -1,6 +1,7 @@
 'use client'
 
-import { Snowflake, Zap, Upload, Layers, BarChart3 } from 'lucide-react'
+import Image from 'next/image'
+import { Zap, Upload, Layers, BarChart3 } from 'lucide-react'
 
 interface SidebarProps {
   currentView: string
@@ -17,24 +18,20 @@ export default function Sidebar({ currentView, onViewChange }: SidebarProps) {
   return (
     <div className="hidden md:block w-72 bg-white border-r border-gray-200 shadow-soft">
       <div className="p-6">
-        {/* Logo FrostBridge */}
+        {/* Logo Generation Agent */}
         <div className="flex items-center gap-3 mb-8">
-          <div className="relative">
-            <div 
-              className="p-3 rounded-2xl shadow-lg transition-all duration-300 hover:scale-105"
-              style={{ 
-                background: 'linear-gradient(135deg, #0EA5E9 0%, #06B6D4 50%, #8B5CF6 100%)' 
-              }}
-            >
-              <Snowflake className="h-6 w-6 text-white" />
-            </div>
-            <div className="absolute -top-1 -right-1 w-4 h-4 bg-white rounded-full flex items-center justify-center shadow-sm">
-              <Zap className="w-3 h-3 text-purple-600" />
-            </div>
+          <div className="transition-all duration-300 hover:scale-105">
+            <Image 
+              src="/LOGO.jpeg" 
+              alt="Generation Agent Logo" 
+              width={72} 
+              height={72} 
+              className="rounded-xl shadow-lg"
+            />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Generation Agent</h1>
-            <p className="text-sm text-gray-600">Multichannel Content</p>
+            <h1 className="text-lg font-bold text-gray-900">Generation Agent</h1>
+            <p className="text-xs text-gray-600">Multichannel Content</p>
           </div>
         </div>
 
