@@ -222,9 +222,16 @@ export async function POST(request: NextRequest) {
 
     const browser = await puppeteer.launch({
       args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu'],
-      defaultViewport: chromium.defaultViewport,
+      defaultViewport: {
+        width: 1920,
+        height: 1080,
+        deviceScaleFactor: 1,
+        hasTouch: false,
+        isLandscape: true,
+        isMobile: false
+      },
       executablePath,
-      headless: chromium.headless !== undefined ? chromium.headless : true,
+      headless: true,
     })
     const page = await browser.newPage()
     await page.setContent(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>${css}</style></head><body dir="${dir}">${html}</body></html>`, { waitUntil: 'networkidle0' })
@@ -232,7 +239,7 @@ export async function POST(request: NextRequest) {
     await browser.close()
 
     const filenameSafe = `${platform}_${Date.now()}.pdf`
-    return new NextResponse(pdfBuffer, {
+    return new NextResponse(pdfBuffer as any, {
       status: 200,
       headers: {
         'Content-Type': 'application/pdf',
