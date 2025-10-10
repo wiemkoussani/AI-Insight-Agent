@@ -189,39 +189,53 @@ export async function POST(request: NextRequest) {
     }
 
     // Render to PDF via Puppeteer Core + Chromium
-    // Resolve Chrome executable path with strong preference to user-provided path
+    // Handle Vercel deployment vs local development
     let executablePath: string | undefined
-    const userPath = 'C://Program Files//Google//Chrome//Application//chrome.exe'
-    if (process.platform === 'win32' && existsSync(userPath)) {
-      executablePath = userPath
-    }
-    if (!executablePath && process.env.CHROMIUM_PATH && existsSync(process.env.CHROMIUM_PATH)) {
-      executablePath = process.env.CHROMIUM_PATH
-    }
-    if (!executablePath) {
+    
+    if (process.env.VERCEL) {
+      // Vercel environment - use @sparticuz/chromium
       try {
-        const ep = await chromium.executablePath()
-        if (ep && existsSync(ep)) executablePath = ep
-      } catch {}
-    }
-    if (!executablePath) {
-      const winCandidates = [
-        'C://Program Files//Google//Chrome//Application//chrome.exe',
-        'C://Program Files (x86)//Google//Chrome//Application//chrome.exe',
-        'C://Program Files/Google/Chrome/Application/chrome.exe',
-        'C://Program Files (x86)/Google/Chrome/Application/chrome.exe',
-      ]
-      const macCandidates = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
-      const candidates = process.platform === 'win32' ? winCandidates : macCandidates
-      for (const p of candidates) { if (existsSync(p)) { executablePath = p; break } }
-    }
-    if (!executablePath) {
-      console.error('No Chrome/Chromium executable found. Set CHROMIUM_PATH env to your chrome.exe path.')
-      return NextResponse.json({ success: false, error: 'Chrome/Chromium not found on server. Set CHROMIUM_PATH env to your Chrome path.' }, { status: 500 })
+        executablePath = await chromium.executablePath()
+      } catch (error) {
+        console.error('Failed to get Chromium executable path on Vercel:', error)
+        return NextResponse.json({ success: false, error: 'Chromium not available on Vercel' }, { status: 500 })
+      }
+    } else {
+      // Local development - try various Chrome paths
+      const userPath = 'C://Program Files//Google//Chrome//Application//chrome.exe'
+      if (process.platform === 'win32' && existsSync(userPath)) {
+        executablePath = userPath
+      }
+      if (!executablePath && process.env.CHROMIUM_PATH && existsSync(process.env.CHROMIUM_PATH)) {
+        executablePath = process.env.CHROMIUM_PATH
+      }
+      if (!executablePath) {
+        try {
+          const ep = await chromium.executablePath()
+          if (ep && existsSync(ep)) executablePath = ep
+        } catch {}
+      }
+      if (!executablePath) {
+        const winCandidates = [
+          'C://Program Files//Google//Chrome//Application//chrome.exe',
+          'C://Program Files (x86)//Google//Chrome//Application//chrome.exe',
+          'C://Program Files/Google/Chrome/Application/chrome.exe',
+          'C://Program Files (x86)/Google/Chrome/Application/chrome.exe',
+        ]
+        const macCandidates = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
+        const candidates = process.platform === 'win32' ? winCandidates : macCandidates
+        for (const p of candidates) { if (existsSync(p)) { executablePath = p; break } }
+      }
+      if (!executablePath) {
+        console.error('No Chrome/Chromium executable found. Set CHROMIUM_PATH env to your chrome.exe path.')
+        return NextResponse.json({ success: false, error: 'Chrome/Chromium not found on server. Set CHROMIUM_PATH env to your Chrome path.' }, { status: 500 })
+      }
     }
 
     const browser = await puppeteer.launch({
-      args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu'],
+      args: process.env.VERCEL 
+        ? [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--disable-extensions', '--no-first-run', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding']
+        : [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu'],
       defaultViewport: {
         width: 1920,
         height: 1080,
