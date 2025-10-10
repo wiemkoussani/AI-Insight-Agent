@@ -12,6 +12,10 @@ import json
 import logging
 from pathlib import Path
 from typing import Dict, Any
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -26,8 +30,13 @@ except ImportError as e:
     sys.exit(1)
 
 
-def setup_logging(log_level: str = "INFO", log_file: str = None):
+def setup_logging(log_level: str = "INFO", log_file: str = None, suppress_output: bool = False):
     """Set up logging configuration"""
+    if suppress_output:
+        # Suppress all logging output
+        logging.basicConfig(level=logging.CRITICAL, handlers=[logging.NullHandler()])
+        return
+    
     log_format = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
     
     handlers = [logging.StreamHandler(sys.stdout)]
@@ -42,12 +51,6 @@ def setup_logging(log_level: str = "INFO", log_file: str = None):
         format=log_format,
         handlers=handlers,
         force=True  # Override any existing logging config
-    )
-    
-    logging.basicConfig(
-        level=getattr(logging, log_level.upper()),
-        format=log_format,
-        handlers=handlers
     )
     
     # Suppress noisy loggers
@@ -193,6 +196,12 @@ Examples:
         help='Comma-separated list of platforms to generate content for (e.g., youtube,twitter,telegram,short_article,long_article)'
     )
     
+    parser.add_argument(
+        '--json',
+        action='store_true',
+        help='Output results as JSON (for programmatic use)'
+    )
+    
     return parser
 
 def main():
@@ -200,8 +209,8 @@ def main():
     parser = create_parser()
     args = parser.parse_args()
     
-    # Set up logging
-    setup_logging(args.log_level, args.log_file)
+    # Set up logging - suppress if JSON output requested
+    setup_logging(args.log_level, args.log_file, suppress_output=args.json)
     logger = logging.getLogger(__name__)
     
     # Handle init command (doesn't require config)
@@ -274,21 +283,56 @@ def process_single(args) -> int:
         return 1
     
     try:
-        cmd = ProcessCommand(args.config)
+        cmd = ProcessCommand(args.config, json_mode=args.json)
         
         if args.file:
-            logger.info(f"Processing file: {args.file}")
+            if not args.json:
+                logger.info(f"Processing file: {args.file}")
             platforms = args.platforms.split(',') if args.platforms else None
             success = cmd.process_file(args.file, async_mode=args.async_mode, platforms=platforms)
         else:
-            logger.info(f"Processing job: {args.job_id}")
+            if not args.json:
+                logger.info(f"Processing job: {args.job_id}")
             platforms = args.platforms.split(',') if args.platforms else None
             success = cmd.process_job(args.job_id, async_mode=args.async_mode, platforms=platforms)
+        
+        # If JSON output requested, return structured data
+        if args.json:
+            if success:
+                # Get the job details for JSON output
+                job_id = getattr(cmd, 'last_job_id', None)
+                if job_id:
+                    result = {
+                        "success": True,
+                        "jobId": job_id,
+                        "fileName": args.file or "unknown",
+                        "filePath": args.file or "unknown",
+                        "message": "Processing completed successfully"
+                    }
+                else:
+                    result = {
+                        "success": True,
+                        "message": "Processing completed successfully"
+                    }
+            else:
+                result = {
+                    "success": False,
+                    "error": "Processing failed"
+                }
+            
+            print(json.dumps(result))
+            return 0 if success else 1
             
         return 0 if success else 1
         
     except Exception as e:
         logger.error(f"Process command failed: {e}")
+        if args.json:
+            result = {
+                "success": False,
+                "error": str(e)
+            }
+            print(json.dumps(result))
         return 1
 
 def watch_bucket(args) -> int:

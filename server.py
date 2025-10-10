@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 # Import your existing modules
 try:
-    from cli.main import main as cli_main
+    # Import core modules directly to avoid CLI import issues
     from core.orchestrator import MultichannelAIAgent
     from processors.transcript_processor import AsyncTranscriptProcessor
     from generators.youtube_generator import YouTubeGenerator

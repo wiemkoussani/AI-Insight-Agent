@@ -87,45 +87,50 @@ export default class DatabaseManager {
   private createTables() {
     if (!this.db) return
 
-    // Jobs table with proper Unicode collation
-    this.db.exec(`
-      CREATE TABLE IF NOT EXISTS jobs (
-        id TEXT PRIMARY KEY,
-        transcript_path TEXT NOT NULL COLLATE NOCASE,
-        status TEXT NOT NULL DEFAULT 'pending',
-        error_log TEXT,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      )
-    `)
+    try {
+      // Jobs table with proper Unicode collation
+      this.db.exec(`
+        CREATE TABLE IF NOT EXISTS jobs (
+          id TEXT PRIMARY KEY,
+          transcript_path TEXT NOT NULL COLLATE NOCASE,
+          status TEXT NOT NULL DEFAULT 'pending',
+          error_log TEXT,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+      `)
 
-    // Content outputs table with proper Unicode collation
-    this.db.exec(`
-      CREATE TABLE IF NOT EXISTS content_outputs (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        job_id TEXT NOT NULL,
-        platform TEXT NOT NULL,
-        content TEXT NOT NULL,
-        pinecone_id TEXT,
-        brand_score REAL,
-        generation_time INTEGER,
-        content_hash TEXT,
-        status TEXT DEFAULT 'pending',
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        UNIQUE(job_id, platform),
-        FOREIGN KEY (job_id) REFERENCES jobs (id)
-      )
-    `)
+      // Content outputs table - don't create if it already exists with different schema
+      // The existing table was created by Python code with different constraints
+      this.db.exec(`
+        CREATE TABLE IF NOT EXISTS content_outputs (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          job_id TEXT NOT NULL,
+          platform TEXT NOT NULL,
+          content TEXT NOT NULL,
+          pinecone_id TEXT,
+          brand_score REAL,
+          status TEXT DEFAULT 'pending',
+          generation_time REAL,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          content_hash TEXT,
+          UNIQUE(job_id, platform),
+          FOREIGN KEY (job_id) REFERENCES jobs (id)
+        )
+      `)
 
-    // Create indexes for better performance
-    this.db.exec(`
-      CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs (status);
-      CREATE INDEX IF NOT EXISTS idx_jobs_created_at ON jobs (created_at);
-      CREATE INDEX IF NOT EXISTS idx_content_job_id ON content_outputs (job_id);
-      CREATE INDEX IF NOT EXISTS idx_content_platform ON content_outputs (platform);
-      CREATE INDEX IF NOT EXISTS idx_content_created_at ON content_outputs (created_at);
-    `)
+      // Create indexes for better performance
+      this.db.exec(`
+        CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs (status);
+        CREATE INDEX IF NOT EXISTS idx_jobs_created_at ON jobs (created_at);
+        CREATE INDEX IF NOT EXISTS idx_content_job_id ON content_outputs (job_id);
+        CREATE INDEX IF NOT EXISTS idx_content_platform ON content_outputs (platform);
+        CREATE INDEX IF NOT EXISTS idx_content_created_at ON content_outputs (created_at);
+      `)
+    } catch (error) {
+      console.error('Error creating tables:', error)
+      // Continue even if table creation fails - tables might already exist
+    }
   }
 
   async getStatistics(): Promise<Statistics> {
@@ -281,19 +286,31 @@ export default class DatabaseManager {
     }
 
     try {
+      // First try to delete existing content for this job/platform combination
+      const deleteStmt = this.db.prepare(`
+        DELETE FROM content_outputs WHERE job_id = ? AND platform = ?
+      `)
+      deleteStmt.run(jobId, platform)
+      
+      // Then insert new content with all required fields
       const stmt = this.db.prepare(`
-        INSERT OR REPLACE INTO content_outputs (job_id, platform, content, brand_score, generation_time)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT INTO content_outputs (job_id, platform, content, pinecone_id, brand_score, status, generation_time, content_hash)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       `)
       
-      // Store content as-is without any Unicode conversion
-      // The content should already be properly formatted from Python generators
+      // Generate content hash for duplicate detection
+      const crypto = require('crypto')
+      const contentHash = crypto.createHash('sha256').update(content).digest('hex')
+      
       const result = stmt.run(
         jobId, 
         platform, 
         content, // Don't process this - store as-is
+        null, // pinecone_id - will be set later if needed
         brandScore || null, 
-        generationTime || null
+        'completed', // Set status to completed for generated content
+        generationTime || null,
+        contentHash
       )
       return result.lastInsertRowid as number
     } catch (error) {

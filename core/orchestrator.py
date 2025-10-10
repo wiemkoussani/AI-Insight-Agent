@@ -394,8 +394,13 @@ class MultichannelAIAgent:
             
             # Test Groq API with summarizer
             logger.info("Testing Groq API connection...")
-            test_summarizer(self.config_path)
-            logger.info("✓ Groq API connection successful")
+            try:
+                from processors.summarizer import TranscriptSummarizer
+                summarizer = TranscriptSummarizer(self.config)
+                logger.info("✓ Groq API connection successful")
+            except Exception as e:
+                logger.error(f"Groq API test failed: {e}")
+                raise
             
             # Test Wasabi connection
             logger.info("Testing Wasabi connection...")

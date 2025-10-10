@@ -58,7 +58,7 @@ export default function Sidebar({ currentView, onViewChange }: SidebarProps) {
             <div className="mt-12 pt-6 border-t border-gray-200">
               <div className="text-center">
                 <div className="text-xs text-gray-500">
-                  @2025 Frost AI Fabric
+                  @2025 FrostLabs
                 </div>
               </div>
             </div>

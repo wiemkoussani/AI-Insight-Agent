@@ -29,12 +29,14 @@ except ImportError as e:
 logger = logging.getLogger(__name__)
 
 class ProcessCommand:
-    def __init__(self, config_path: str):
+    def __init__(self, config_path: str, json_mode: bool = False):
         """Initialize process command with configuration"""
         self.config_path = config_path
         self.config = self._load_config()
+        self.json_mode = json_mode
         self.processor = AsyncTranscriptProcessor(self.config)
         self.db_path = self._setup_sqlite()
+        self.last_job_id = None
         
     def _load_config(self) -> Dict[str, Any]:
         """Load configuration from file"""
@@ -272,6 +274,7 @@ class ProcessCommand:
             
             # Create job record
             job_id = self._create_job_for_file(transcript_path)
+            self.last_job_id = job_id  # Store for JSON output
             
             # Update status to processing
             self._update_job_status(job_id, 'processing')
@@ -288,14 +291,15 @@ class ProcessCommand:
             final_status = 'completed' if success else 'failed'
             self._update_job_status(job_id, final_status)
             
-            if success:
-                print(f"✓ Successfully processed {transcript_path}")
-                print(f"  Job ID: {job_id}")
-                print(f"  Status: {final_status}")
-            else:
-                print(f"✗ Failed to process {transcript_path}")
-                print(f"  Job ID: {job_id}")
-                print(f"  Status: {final_status}")
+            if not self.json_mode:
+                if success:
+                    print(f"✓ Successfully processed {transcript_path}")
+                    print(f"  Job ID: {job_id}")
+                    print(f"  Status: {final_status}")
+                else:
+                    print(f"✗ Failed to process {transcript_path}")
+                    print(f"  Job ID: {job_id}")
+                    print(f"  Status: {final_status}")
                 
             return success
             

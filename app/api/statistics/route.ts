@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-const Database = require('@/lib/database')
+import Database from '@/lib/database'
 
 export async function GET() {
   try {
