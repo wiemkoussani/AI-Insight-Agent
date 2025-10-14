@@ -35,13 +35,13 @@ export default function UploadSection() {
     setIsUploading(true)
     setUploadStatus('idle')
     setUploadProgress(0)
-    setProcessingStep('Preparing upload to Wasabi...')
+    setProcessingStep('Preparing file upload...')
 
     // Realistic upload progress simulation
     const uploadSteps = [
-      { step: 'Preparing upload to Wasabi...', progress: 10, duration: 800 },
-      { step: 'Connecting to Wasabi storage...', progress: 25, duration: 1200 },
-      { step: 'Uploading file to cloud...', progress: 60, duration: 2000 },
+      { step: 'Preparing file upload...', progress: 10, duration: 800 },
+      { step: 'Connecting to storage...', progress: 25, duration: 1200 },
+      { step: 'Uploading file...', progress: 60, duration: 2000 },
       { step: 'Verifying upload integrity...', progress: 90, duration: 1000 },
       { step: 'Upload completed successfully!', progress: 100, duration: 500 }
     ]
@@ -62,7 +62,7 @@ export default function UploadSection() {
     // Wait for upload simulation to reach 90%
     setTimeout(async () => {
       try {
-        setProcessingStep('Uploading to Wasabi...')
+        setProcessingStep('Uploading file...')
         setUploadProgress(90) // Stay at 90% during real upload
         
         const formData = new FormData()

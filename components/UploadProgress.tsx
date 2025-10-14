@@ -118,7 +118,7 @@ export default function UploadProgress({
           </div>
 
           <h3 className="text-xl font-bold text-gray-800 mb-2">
-            {isUploading && 'Uploading to Wasabi'}
+            {isUploading && 'Uploading File'}
             {isProcessing && 'Generating AI Content'}
             {!isUploading && !isProcessing && progress === 100 && <><PartyPopper className="h-5 w-5 inline mr-1" /> Processing Complete!</>}
           </h3>
@@ -250,7 +250,7 @@ export default function UploadProgress({
                 {progress >= 90 && progress < 100 && (
                   <div className="mt-3 flex items-center gap-2 text-sm text-blue-600">
                     <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                    <span>Uploading to Wasabi cloud storage...</span>
+                    <span>Finalizing upload...</span>
                   </div>
                 )}
               </div>
